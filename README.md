@@ -27,11 +27,11 @@
 | `assets/sword/front.png` 等 | 劍士去背分圖：正面、側面（朝左）、背面、斜前方（朝左） |
 | `assets/mage/` | 法師設定圖與去背分圖，檔名同上 |
 | `assets/archer/` | 弓箭手設定圖與去背分圖，檔名同上 |
-| `tools/split_sheet.py` | 把白底四方向設定圖切成四張去背圖，並產生可內嵌的 WebP（弓箭手加 `--holes` 清掉弓弦內的白色） |
+| `assets/monsters/<id>/` | 怪物設定圖與去背分圖（正面、側面朝左、背面）：shroom 蘑菇仔、hog 刺刺蝟、rock 小石怪、wolf 灰狼、boss 古樹巨人 |
+| `tools/split_sheet.py` | 把白底四方向設定圖切成四張去背圖，並產生可內嵌的 WebP（`--holes` 清掉被線條圍住的白色，例如弓弦內；`--mon` 用於三方向的怪物圖） |
 
 角色圖已經縮小並內嵌在 `index.html` 裡，`assets/` 是原始素材。往右的方向由程式把朝左的圖左右翻轉。
 
 ## 待辦
 
 - 角色走路、攻擊的動作圖
-- 怪物改成手繪紙片風格

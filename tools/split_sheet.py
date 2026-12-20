@@ -30,10 +30,22 @@ for r in runs:
     else:
         merged.append(r)
 # keep the 4 widest
-merged = sorted(sorted(merged, key=lambda r: r[1] - r[0])[-4:])
+MON = '--mon' in sys.argv  # monster sheet: 3 views (front, side facing left, back), square sprite
+N = 3 if MON else 4
+merged = sorted(sorted(merged, key=lambda r: r[1] - r[0])[-N:])
+if len(merged) < N:  # figures nearly touch: cut at the emptiest columns near the expected gaps
+    cnt = ink.sum(axis=0); W = len(cnt); cuts = [0]
+    for k in range(1, N):
+        lo, hi = int(W * k / N - W / 8), int(W * k / N + W / 8)
+        cuts.append(lo + int(np.argmin(cnt[lo:hi])))
+    cuts.append(W)
+    merged = []
+    for x0, x1 in zip(cuts, cuts[1:]):
+        xs = np.where(cnt[x0:x1] > 0)[0]
+        merged.append((x0 + xs.min(), x0 + xs.max() + 1))
 print('figures:', merged)
-assert len(merged) == 4, merged
-names = ['front', 'side_left', 'back', 'front_left']
+assert len(merged) == N, merged
+names = ['front', 'side_left', 'back', 'front_left'][:N]
 data, crops = {}, []
 for k, (x0, x1) in zip(names, merged):
     x0, x1 = max(0, x0 - 12), min(a.shape[1], x1 + 12)
@@ -58,10 +70,11 @@ for k, (x0, x1) in zip(names, merged):
     im = Image.fromarray(rgba)
     im.save(f'{out}/{k}.png')
     crops.append(im)
-    sc = min(240 / im.width, 500 / im.height)
+    CW, CH = (384, 384) if MON else (256, 512)
+    sc = min((CW - 16) / im.width, (CH - 12) / im.height)
     sm = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
-    cv_ = Image.new('RGBA', (256, 512), (0, 0, 0, 0))
-    cv_.paste(sm, ((256 - sm.width) // 2, 508 - sm.height), sm)
+    cv_ = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
+    cv_.paste(sm, ((CW - sm.width) // 2, CH - 4 - sm.height), sm)
     b = io.BytesIO(); cv_.save(b, 'WEBP', quality=88, method=6)
     key = {'side_left': 'side', 'front_left': 'q'}.get(k, k)
     data[key] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
