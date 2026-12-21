@@ -25,7 +25,9 @@
 | `index.html` | 整個遊戲（HTML、CSS、JavaScript 都在這一個檔案） |
 | `assets/sword/sheet.png` | 劍士四方向設定圖（ChatGPT 生成的原圖） |
 | `assets/sword/front.png` 等 | 劍士去背分圖：正面、側面（朝左）、背面、斜前方（朝左） |
-| `assets/sword/walk/` | 劍士走路動畫：四個方向各一張 4 格原圖（`*_sheet.png`）和切好的 4 格去背圖（`*_1.png`～`*_4.png`） |
+| `assets/sword/walk/` | （舊版 2D）劍士走路動畫：四個方向各一張 4 格原圖（`*_sheet.png`）和切好的 4 格去背圖（`*_1.png`～`*_4.png`） |
+| `assets/sword3d/` | 劍士 3D 算圖：`hunyuan3d_shape.glb`（Hunyuan3D 生成的白模型）、`frames/`（8 方向 × 站立 2、走路 4、攻擊 3、受傷 1 格）、`atlas.png`（遊戲用的合併圖） |
+| `tools/blender/` | `build.py`：把 2D 設定圖投影到白模型當貼圖、綁簡易骨架、算出 8 方向 sprite；`integrate.py`：打包成合併圖並接進遊戲 |
 | `assets/mage/` | 法師設定圖與去背分圖，檔名同上 |
 | `assets/archer/` | 弓箭手設定圖與去背分圖，檔名同上 |
 | `assets/monsters/<id>/` | 怪物設定圖與去背分圖（正面、側面朝左、背面）：shroom 蘑菇仔、hog 刺刺蝟、rock 小石怪、wolf 灰狼、boss 古樹巨人 |
