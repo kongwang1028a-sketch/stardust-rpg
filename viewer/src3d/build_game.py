@@ -62,6 +62,7 @@ i=s.index("    B.b.position.y=B.hop?");j=s.index("function updProj",i);s=s[:i]+"
 R("const m=mesh(geo.drop,ITEMS[id].col);","const m=K3.bag(ITEMS[id].col);")
 R("d.m.position.y=.3+Math.sin(d.t*3)*.08","d.m.position.y=.12+Math.abs(Math.sin(d.t*3))*.12")
 R("function updCam(dt){const p=P.g.position,o=camOff[zoom],k=camK();","const camB=new THREE.Vector3(),camP=new THREE.Vector3();function updCam(dt){const bt=P.target&&!P.target.dead&&P.target.d.boss&&S.hp>0;tmp.set(0,0,0);if(bt)tmp.copy(P.target.g.position).sub(P.g.position).multiplyScalar(.5).setLength(Math.min(5.5,tmp.length()));camB.lerp(tmp,1-Math.pow(.05,dt));const p=camP.copy(P.g.position).add(camB),o=camOff[bt?'far':zoom],k=camK()*(bt?1.12:1);")
+R("d=clamp(2.9/(.364*camera.aspect),9,17)","d=clamp(2.9/(.364*camera.aspect),13,17)")
 R("<title>星屑大陸</title>","<title>星屑大陸 3D 測試版</title>")
 R("KEY='stardust-rpg-save-v1'","KEY='stardust-rpg-save-v1-3dtest'")
 for w in('SPRITE_SRC','spriteHero','humanoid','BUILD[','sprDir','P.spr','P.p.'):

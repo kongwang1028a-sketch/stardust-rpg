@@ -2,6 +2,13 @@
 
 網頁單機 2.5D 迷你 RPG。3D 地圖配上手繪紙片角色，手機和電腦的瀏覽器都能玩。
 
+## 線上玩
+
+- 遊戲（全 3D 測試版）：https://kongwang1028a-sketch.github.io/stardust-rpg/
+- 角色圖鑑：https://kongwang1028a-sketch.github.io/stardust-rpg/gallery.html
+
+網頁檔放在 `docs/`，推上 `main` 後會自動更新。
+
 ## 怎麼玩
 
 用瀏覽器打開 `index.html`（需要連網載入 three.js）。

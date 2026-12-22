@@ -1482,7 +1482,7 @@ function updFx(dt){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const
 const camB=new THREE.Vector3(),camP=new THREE.Vector3();function updCam(dt){const bt=P.target&&!P.target.dead&&P.target.d.boss&&S.hp>0;tmp.set(0,0,0);if(bt)tmp.copy(P.target.g.position).sub(P.g.position).multiplyScalar(.5).setLength(Math.min(5.5,tmp.length()));camB.lerp(tmp,1-Math.pow(.05,dt));const p=camP.copy(P.g.position).add(camB),o=camOff[bt?'far':zoom],k=camK()*(bt?1.12:1);tmp.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.position.lerp(tmp,1-Math.pow(.002,dt));
   if(shake>0){shake-=dt;camera.position.x+=rnd(-.3,.3)*shake*2;camera.position.y+=rnd(-.3,.3)*shake*2}look.set(p.x,1,p.z);camera.lookAt(look)}
 let tAng=0;
-function titleCam(dt){tAng+=dt;const a=Math.sin(tAng*.18)*.5,d=clamp(2.9/(.364*camera.aspect),9,17);camera.position.set(Math.sin(a)*d,3.2,34-Math.cos(a)*d);camera.lookAt(0,-.2-d*.07,34);
+function titleCam(dt){tAng+=dt;const a=Math.sin(tAng*.18)*.5,d=clamp(2.9/(.364*camera.aspect),13,17);camera.position.set(Math.sin(a)*d,3.2,34-Math.cos(a)*d);camera.lookAt(0,-.2-d*.07,34);
   for(const k in heroMap){const h=heroMap[k],on=k===sel;h.g.rotation.y=PI+(on?Math.sin(tAng*2)*.25:0);if(h.k3.hero.parent!==h.g)h.g.add(h.k3.hero);h.k3.update(dt,on?'win':'idle')}for(const n of npcs)n.k3.update(dt,'idle')}
 const scr=(x,y,z)=>{tv.set(x,y,z).project(camera);return tv.z<1&&tv.z>-1&&Math.abs(tv.x)<1.2&&Math.abs(tv.y)<1.2?[(tv.x+1)/2*wrap.clientWidth,(1-tv.y)/2*wrap.clientHeight]:null};
 function place(el,s,dy=0){if(!s){if(el.style.display!=='none')el.style.display='none';return}if(el.style.display==='none')el.style.display='';el.style.transform=`translate(${s[0]|0}px,${(s[1]+dy)|0}px) translate(-50%,-100%)`}
