@@ -300,9 +300,9 @@ function faceTex(kind){
   // 嘴
   g.strokeStyle='#5e2c22';g.lineWidth=9;
   if(kind==='hurt'){P([[-.12,4.6],[-.06,4.68,-.02,4.58,.03,4.64],[.07,4.68,.1,4.6,.13,4.61]]);g.stroke()}
-  else{const w=kind==='shout'?.2:.165,b=kind==='shout'?4.43:4.515,t=kind==='shout'?4.71:4.69;
-    P([[-w,t],[-w*.4,t-.018,w*.4,t-.018,w,t],[w*.95,b+.05,w*.5,b,0,b],[-w*.5,b,-w*.95,b+.05,-w,t]],true);g.fillStyle='#8e3230';g.fill();g.save();g.clip();
-    g.fillStyle='#f08f86';g.beginPath();g.ellipse(X(0),Y(b),.14*U,.085*U,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X(-.17),Y(t+.02),.34*U,.075*U);g.restore();g.stroke();
+  else{const w=kind==='shout'?.2:.165,b=kind==='shout'?4.46:4.54,t=kind==='shout'?4.73:4.715;const lip=()=>
+    P([[-w,t],[-w*.4,t-.018,w*.4,t-.018,w,t],[w*.95,b+.05,w*.5,b,0,b],[-w*.5,b,-w*.95,b+.05,-w,t]],true);lip();g.fillStyle='#8e3230';g.fill();g.save();g.clip();
+    g.fillStyle='#f08f86';g.beginPath();g.ellipse(X(0),Y(b),.14*U,.085*U,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X(-.17),Y(t+.02),.34*U,.06*U);g.restore();lip();g.strokeStyle='#5e2c22';g.lineWidth=9;g.stroke();
     g.lineWidth=7;P([[-w-.025,t+.012],[-w+.01,t-.004]]);g.stroke();P([[w+.025,t+.012],[w-.01,t-.004]]);g.stroke()}
   const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t}
 const FACE={};for(const k of ['open','blink','shout','hurt'])FACE[k]=faceTex(k);
@@ -340,7 +340,7 @@ float g1=ns(vB*3.1)*.6+ns(vB*7.3)*.4,g2=ns(vB*26.);
 if(vD.w>.01){vec4 t=texture2D(face,vU);float a=smoothstep(.1,.6,vD.w);c=mix(c,t.rgb,a);}
 float d=dot(N,L)*.5+.5;d=d*mix(.42,1.,vD.z)+(g1-.5)*.13;
 vec3 s1=vec3(.80,.755,.82),s2=vec3(.60,.545,.665);
-if(m==3.){s1=vec3(.965,.80,.745);s2=vec3(.86,.655,.61);d=d+.13-(g1-.5)*.09;}
+if(m==3.){s1=vec3(.965,.80,.745);s2=vec3(.86,.655,.61);d=d+.13+.08*vD.w-(g1-.5)*.12;}
 if(m==2.){s1=vec3(.93,.80,.62);s2=vec3(.80,.60,.42);}
 if(m==5.){s1=vec3(.80,.73,.72);s2=vec3(.60,.50,.52);}
 float a=smoothstep(.545,.575,d),b=smoothstep(.33,.37,d);
@@ -386,9 +386,10 @@ const ANIM={
  hurt:{f:t=>kf(HIT,t),len:.75,face:t=>t<.6?'hurt':'open'},
  win:{f:t=>{const b=Math.abs(S(t*4.2)),u=ss(0,.35,t);return{chest:[-.06*u,.12*u,0],head:[-.08*u,-.05,.06*S(t*4.2)*u],uaR:[-2.95*u,0,lerp(-.06,-.32,u)],laR:[-.12,0,0],sword:[-.1*u,0,.52*u],uaL:[.12*u,0,lerp(.07,.5,u)],laL:[-1.5*u,0,-1.1*u],thL:[-.12*(1-b),0,.05],thR:[-.12*(1-b),0,-.05],shL:[.24*(1-b),0,0],shR:[.24*(1-b),0,0],ftL:[-.12*(1-b),0,0],ftR:[-.12*(1-b),0,0],ahoge:[0,0,S(t*8.4)*.14],bob:b*.22*u}},face:()=>'open'}
 };
-const cur={};for(const n in B)cur[n]=[0,0,0];let bob=0;
+const AD=V(0,0,0),A1=V(0,0,0),cur={};for(const n in B)cur[n]=[0,0,0];let bob=0;
 function pose(P,k){for(const n in B){const q=P[n]||base[n]||[0,0,0],c=cur[n];for(let j=0;j<3;j++)c[j]=lerp(c[j],q[j],k);if(n!=='root')B[n].rotation.set(c[0],c[1],c[2])}bob=lerp(bob,P.bob||0,k);
-  for(const s of ['L','R']){const u=cur['ua'+s];B['pd'+s].rotation.set(clamp(u[0]*.2,-.25,.3),0,u[2]*.5+(s==='L'?1:-1)*clamp(-u[0]-1.2,0,1)*.1)}
+  for(const s of ['L','R']){const k=s==='L'?1:-1,u=B['ua'+s],p=B['pd'+s];AD.set(.32*k,-.947,0);A1.copy(AD).applyQuaternion(u.quaternion); // 肩甲跟著上臂：位移＋前後擺＋舉手時外翻
+    const up=ss(-.55,.85,A1.y),fw=Math.atan2(A1.z,Math.max(.35,-A1.y));p.position.copy(u.position).addScaledVector(A1.sub(AD),.15);p.rotation.set(clamp(-fw*.62,-.75,.75)*(1-up*.6),0,k*(clamp((u.rotation.z*k-.06)*.6,-.3,.5)*(1-up)-up*.95))}
   B.root.position.y=0;hero.updateMatrixWorld(true);let lo=9;const v=V(0,0,0);for(const s of ['L','R'])for(const z of [-.4,.72]){v.set(0,-.42,z);B['ft'+s].localToWorld(v);lo=Math.min(lo,v.y-hero.position.y)}B.root.position.y=-lo+bob}
 
 /* ===== 舞台 ===== */

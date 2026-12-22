@@ -261,9 +261,9 @@ function faceTex(kind){
   // 嘴
   g.strokeStyle='#5e2c22';g.lineWidth=9;
   if(kind==='hurt'){P([[-.12,4.6],[-.06,4.68,-.02,4.58,.03,4.64],[.07,4.68,.1,4.6,.13,4.61]]);g.stroke()}
-  else{const w=kind==='shout'?.2:.165,b=kind==='shout'?4.43:4.515,t=kind==='shout'?4.71:4.69;
-    P([[-w,t],[-w*.4,t-.018,w*.4,t-.018,w,t],[w*.95,b+.05,w*.5,b,0,b],[-w*.5,b,-w*.95,b+.05,-w,t]],true);g.fillStyle='#8e3230';g.fill();g.save();g.clip();
-    g.fillStyle='#f08f86';g.beginPath();g.ellipse(X(0),Y(b),.14*U,.085*U,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X(-.17),Y(t+.02),.34*U,.075*U);g.restore();g.stroke();
+  else{const w=kind==='shout'?.2:.165,b=kind==='shout'?4.46:4.54,t=kind==='shout'?4.73:4.715;const lip=()=>
+    P([[-w,t],[-w*.4,t-.018,w*.4,t-.018,w,t],[w*.95,b+.05,w*.5,b,0,b],[-w*.5,b,-w*.95,b+.05,-w,t]],true);lip();g.fillStyle='#8e3230';g.fill();g.save();g.clip();
+    g.fillStyle='#f08f86';g.beginPath();g.ellipse(X(0),Y(b),.14*U,.085*U,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X(-.17),Y(t+.02),.34*U,.06*U);g.restore();lip();g.strokeStyle='#5e2c22';g.lineWidth=9;g.stroke();
     g.lineWidth=7;P([[-w-.025,t+.012],[-w+.01,t-.004]]);g.stroke();P([[w+.025,t+.012],[w-.01,t-.004]]);g.stroke()}
   const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t}
 const FACE={};for(const k of ['open','blink','shout','hurt'])FACE[k]=faceTex(k);
@@ -301,7 +301,7 @@ float g1=ns(vB*3.1)*.6+ns(vB*7.3)*.4,g2=ns(vB*26.);
 if(vD.w>.01){vec4 t=texture2D(face,vU);float a=smoothstep(.1,.6,vD.w);c=mix(c,t.rgb,a);}
 float d=dot(N,L)*.5+.5;d=d*mix(.42,1.,vD.z)+(g1-.5)*.13;
 vec3 s1=vec3(.80,.755,.82),s2=vec3(.60,.545,.665);
-if(m==3.){s1=vec3(.965,.80,.745);s2=vec3(.86,.655,.61);d=d+.13-(g1-.5)*.09;}
+if(m==3.){s1=vec3(.965,.80,.745);s2=vec3(.86,.655,.61);d=d+.13+.08*vD.w-(g1-.5)*.12;}
 if(m==2.){s1=vec3(.93,.80,.62);s2=vec3(.80,.60,.42);}
 if(m==5.){s1=vec3(.80,.73,.72);s2=vec3(.60,.50,.52);}
 float a=smoothstep(.545,.575,d),b=smoothstep(.33,.37,d);
