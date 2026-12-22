@@ -16,7 +16,7 @@ const ANIM={
  run:{f:t=>{const p=t*10.5,s=S(p),c=Co(p);return{hips:[.16,-s*.14,0],chest:[.16,s*.26,0],head:[-.24,-s*.1,0],thL:[-s*.95-.25,0,0],thR:[s*.95-.25,0,0],shL:[.35+1.25*Math.max(0,c),0,0],shR:[.35+1.25*Math.max(0,-c),0,0],ftL:[.25*Math.max(0,-s),0,0],ftR:[.25*Math.max(0,s),0,0],uaL:[s*1.0+.1,0,.16],uaR:[-s*.5+.55,0,-.35],laL:[-1.35,0,0],laR:[-.35,0,0],sword:[.5,0,0],ahoge:[-.25,0,S(p*2)*.12],pouch:[S(p*2)*.16,0,0],bob:.05+Math.abs(c)*.16}}},
  attack:{f:t=>kf(ATK,t),len:1.0,face:t=>t>.12&&t<.75?'shout':'open'},
  hurt:{f:t=>kf(HIT,t),len:.75,face:t=>t<.6?'hurt':'open'},
- win:{f:t=>{const b=Math.abs(S(t*4.2)),u=ss(0,.35,t);return{chest:[-.06*u,.12*u,0],head:[-.08*u,-.05,.06*S(t*4.2)*u],uaR:[-2.95*u,0,lerp(-.06,-.32,u)],laR:[-.12,0,0],sword:[-.1*u,0,.52*u],uaL:[.12*u,0,lerp(.07,.5,u)],laL:[-1.5*u,0,-1.1*u],thL:[-.12*(1-b),0,.05],thR:[-.12*(1-b),0,-.05],shL:[.24*(1-b),0,0],shR:[.24*(1-b),0,0],ftL:[-.12*(1-b),0,0],ftR:[-.12*(1-b),0,0],ahoge:[0,0,S(t*8.4)*.14],bob:b*.22*u}},face:()=>'open'}
+ win:{f:t=>{const b=Math.abs(S(t*4.2)),u=ss(0,.35,t);return{chest:[-.06*u,.12*u,0],head:[-.08*u,-.05,.06*S(t*4.2)*u],uaR:[-2.95*u,0,lerp(-.06,-.32,u)],laR:[-.12,0,0],sword:[-.1*u,0,.52*u],uaL:[.12*u,0,lerp(.07,.5,u)],laL:[-1.5*u,0,-1.1*u],thL:[-.12*(1-b),0,.05],thR:[-.12*(1-b),0,-.05],shL:[.24*(1-b),0,0],shR:[.24*(1-b),0,0],ftL:[-.12*(1-b),0,0],ftR:[-.12*(1-b),0,0],ahoge:[0,0,S(t*8.4)*.14],bob:b*.22*u}},face:()=>'smile'}
 };
 const AD=V(0,0,0),A1=V(0,0,0),cur={};for(const n in B)cur[n]=[0,0,0];let bob=0;
 function pose(P,k){for(const n in B){const q=P[n]||base[n]||[0,0,0],c=cur[n];for(let j=0;j<3;j++)c[j]=lerp(c[j],q[j],k);if(n!=='root')B[n].rotation.set(c[0],c[1],c[2])}bob=lerp(bob,P.bob||0,k);
@@ -62,7 +62,7 @@ function step(dt,snap){
   const N=ANIM[anim];pose(N.f(at),snap?1:1-Math.exp(-dt*(anim==='attack'?38:16)));
   blink-=dt;if(blink<-.13)blink=1.6+Math.random()*3;let fc=N.face?N.face(at):'open';if(fc==='open'&&blink<0)fc='blink';uni.face.value=FACE[fc];uni.flash.value=anim==='hurt'?Math.max(0,1-at*6):0;
   if(spin)yaw+=dt*.45;else if(!pts.size){yaw+=vy;vy*=.9}
-  const fit=Math.max(1,.92/cam.aspect),R=21.5*dist*fit,ty=lerp(5.0,3.0,clamp((dist-.38)/.55,0,1));tgt.y=lerp(tgt.y,ty,snap?1:.12);
+  const fit=Math.max(1,.92/cam.aspect),R=24*dist*fit,ty=lerp(5.55,3.5,clamp((dist-.38)/.55,0,1));tgt.y=lerp(tgt.y,ty,snap?1:.12);
   cam.position.set(S(yaw)*Co(pit)*R,tgt.y+S(pit)*R,Co(yaw)*Co(pit)*R);cam.lookAt(tgt);hero.updateMatrixWorld(true);
   B.hips.getWorldPosition(b0);shB.position.x=b0.x;shB.position.z=b0.z;const up=B.root.position.y;shB.material.opacity=clamp(1-bob*2,.3,1)*.7;
   for(const[s,m]of[['ftL',shL],['ftR',shR]]){b0.set(0,-.42,.2);B[s].localToWorld(b0);m.position.x=b0.x;m.position.z=b0.z;m.material.opacity=clamp(1-b0.y*2.2,0,1)}
