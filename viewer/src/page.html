@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>劍士 3D 模型</title>
+<meta name="claude:search" content="星屑大陸劍士的 3D 角色展示頁。Q 版金髮劍士以卡通著色和描邊呈現，可以拖曳旋轉、縮放，切換待機、走路、跑步、攻擊、受傷、勝利動作，並和原本的 2D 設定圖對照。也可稱為角色模型檢視器、3D character viewer。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--sky:#58a9e0;--ink:#12305a;--gold:#f7c65a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(circle at 50% 40%,#ffe9a8 0 24vmin,#a5d8f3 24.2vmin 39vmin,#7fc3ec 39.2vmin 56vmin,var(--sky) 56.2vmin);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
+header{position:fixed;left:20px;top:16px;pointer-events:none}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--ink)}
+header p{margin:6px 0 0;font-size:14px;font-weight:700}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--gold)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#side{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px}
+#acts{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+#acts button{min-width:76px}
+@media(max-width:560px){#acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+#sheet{position:fixed;left:16px;right:16px;bottom:132px;margin:auto;width:min(460px,calc(100% - 32px));background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px;pointer-events:none}
+#sheet img{display:block;width:100%}
+#wait{position:fixed;inset:0;display:grid;place-content:center;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<header><h1>劍士</h1><p>3D 模型，<span id="tri">0</span> 個三角面</p></header>
+<div id="side"><button id="spin" aria-pressed="true">自動旋轉</button><button id="near">看臉／全身</button><button id="ref" aria-pressed="false">對照原圖</button></div>
+<div id="sheet" hidden><img alt="原本的 2D 劍士設定圖" src="@@REF@@"></div>
+<nav id="acts" aria-label="動作"><button data-a="idle">待機</button><button data-a="walk">走路</button><button data-a="run">跑步</button><button data-a="attack">攻擊</button><button data-a="hurt">受傷</button><button data-a="win">勝利</button></nav>
+<div id="wait">模型載入中…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+@@JS@@
+</script>
+</body>
+</html>
