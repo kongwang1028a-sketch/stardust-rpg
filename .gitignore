@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+src/k3.js
+src/game.html
+src/gallery_out.html

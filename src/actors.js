@@ -17,3 +17,13 @@ const PEOPLE={
   sleeve(put,L,el,{A,F,K}){put(L([[-.06,.1,.12],[.0,.2,.21],[.2,.245,.26],[.45,.265,.28],[.68,.265,.28],[.78,.25,.26],[.8,.17,.18]],24,22),{c:'#efe3c8',w:el});put(L([[.72,.2,.21],[.74,.28,.29],[.82,.28,.29],[.84,.18,.19]],24,8),{c:'#d9c9a4',w:q=>el(q),ol:.7});put(L([[.62,.15,.16],[.86,.16,.165],[1.05,.13,.135],[1.2,.115,.12]]),{c:K.skin,m:'skin',w:el})}}
 };
 const human=(id,o={})=>{const c={...PEOPLE[id],...o};c.scale=(o.scale||1)*(c.size||1);LOD=o.LOD||1;const a=makeHuman(c);a.id=id;return a};
+
+/* ===== 裝備外觀 ===== */
+const GEARS={sword:{1:{blade:'#cfd2da',gold:'#a8794a',gem:'#8a6a4a'},3:{blade:'#d6ecc0',gold:'#8a6238',gem:'#5fe07a'},4:{blade:'#ffd2bc',gold:'#d8a03a',gem:'#ff5a2e'}}};
+const ARMS={armor1:{pads:1,padM:'leather',K:{pad:'#9a6238',pad2:'#85532f',padR:'#e0bd84'},t:{sword:{blue:'#4d7f8c',blueD:'#3d6671',collar:'#4d7f8c'},mage:{blue:'#46639c',blueD:'#324a78',hat:'#46639c',hatD:'#324a78'},archer:{blue:'#8c8a48',blueD:'#6f6d38',collar:'#7d7b40',hat:'#8c8a48',hatD:'#6f6d38'}}},
+ armor2:{pads:1,plate:1,K:{pad:'#cfd3df',padR:'#f0c35a',trim:'#f0c35a'},t:{sword:{blue:'#3a56a0',blueD:'#2c4380',collar:'#3a56a0'},mage:{blue:'#8c3f72',blueD:'#692d55',hat:'#8c3f72',hatD:'#692d55'},archer:{blue:'#3f7f70',blueD:'#2f6256',collar:'#3f7f70',hat:'#3f7f70',hatD:'#2f6256'}}},
+ armor3:{pads:1,plate:1,K:{pad:'#b8392f',pad2:'#8f2c26',padR:'#ffcf5a',trim:'#ffcf5a',gold:'#ffcf5a',plateGem:'#ff8a3a',blue:'#41303c',blueD:'#2e2129',collar:'#41303c',hat:'#7d2a26',hatD:'#5a1c1a',boot:'#5a3530',bootC:'#6b403a',bootD:'#40241f',glove:'#4a2c28'},t:{}}};
+const HEADID={cap:'cap',crown:'crown',bunnyhat:'bunny',hornhat:'horn'};
+const tierOf=w=>+(/^w(\d)/.exec(w||'')||[0,2])[1];
+function geared(cls,eq,o={}){const A=ARMS[eq.armor]||{},w=tierOf(eq.weapon),K={...PEOPLE[cls].K,...(A.K||{}),...((A.t||{})[cls]||{}),...((GEARS[cls]||{})[w]||{})};if(cls==='mage'&&A.K&&A.K.glove)delete K.glove,K.glove='#fde0c4';if(cls==='sword'&&w>2&&A.K)K.gold=GEARS.sword[w].gold;
+  return human(cls,{...o,K,gear:{w,pads:A.pads,padM:A.padM,plate:A.plate,head:HEADID[eq.head]||null}})}

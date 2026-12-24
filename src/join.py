@@ -10,6 +10,6 @@ i=p.rindex("B.root.position.y=-lo+bob}");p=p[:i]+"B.root.position.y=-lo+bob;limb
 H="function makeHuman(C){newO();\n"+h+t.replace("//@@POSE",p)+"}\n"
 parts=[open('core.js').read(),H,open('actors.js').read()]
 import os
-for f in('mobs.js','world.js'):
+for f in('mobs.js','mobs2.js','world.js'):
     if os.path.exists(f):parts.append(open(f).read())
 open('k3.js','w').write("\n".join(parts))

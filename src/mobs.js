@@ -86,8 +86,8 @@ boss:{BS:.62,BD:[['root',null,0,0,0],['hips','root',0,4.0,0],['body','hips',0,4.
 const MGEO={};
 function mob(id,o={}){const M0=MOB[id],lod=o.LOD||1,key=id+lod;if(!MGEO[key]){LOD=lod;newO();MAP={id:q=>q.clone()};mode='id';BS=M0.BS||1;RS=77;BI={};M0.BD.forEach((b,i)=>BI[b[0]]=i);M0.build();MGEO[key]=toGeo();BS=1}
   const g=MGEO[key],uni=mkUni({ow:{value:o.ow||.026},det:{value:o.det??1}}),{B,hero}=rig(M0.BD,g,uni);hero.scale.setScalar(o.scale||1);
-  const s={t:R1()*9,p:0,move:0,wind:0,hit:0,hurt:0,roll:0,atk:0,slam:0};let T0=0,hT=0,anim='idle';const TX=V(1,0,0),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),A=id==='boss'?1.35:.85;
-  const act={id,hero,B,uni,tris:g.tris,h:{shroom:4.05,hog:3.8,rock:6,wolf:5,boss:15.5}[id],ends:{attack:1,hurt:.5},get anim(){return anim},get at(){return T0},
+  const s={t:R1()*9,p:0,move:0,wind:0,hit:0,hurt:0,roll:0,atk:0,slam:0};let T0=0,hT=0,anim='idle';const TX=V(1,0,0),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),A=id==='boss'||id==='dragon'?1.35:.85;
+  const act={id,hero,B,uni,tris:g.tris,h:{shroom:4.05,hog:3.8,rock:6,wolf:5,boss:15.5,bunny:3.8,wisp:4.6,magma:3,drake:3,dragon:16}[id],ends:{attack:1,hurt:.5},get anim(){return anim},get at(){return T0},
     swing(slam){s.atk=1;s.slam=slam?1:0;T0=slam?0:.0},hit(){hT=.3},
     raw(n,t){s.t=t;s.p=t*9;s.move=n==='run'||n==='walk'?1:0;s.wind=s.hit=s.roll=0;s.atk=0;if(n==='attack'){const k=t;s.atk=1;s.wind=ss(0,.35,k)*(1-ss(.35,.5,k));s.hit=ss(.38,.52,k)*(1-ss(.65,1,k));s.roll=ss(.3,.95,k)}s.hurt=n==='hurt'?1:0;M0.pose(B,s)},
     update(dt,want='idle',rate=1,tilt=0){
@@ -95,5 +95,5 @@ function mob(id,o={}){const M0=MOB[id],lod=o.LOD||1,key=id+lod;if(!MGEO[key]){LO
       if(want==='attack'&&!s.atk&&anim!=='attack')act.swing();if(want==='hurt'&&anim!=='hurt')hT=.45;anim=want;
       s.t+=dt;const mv=want==='run'||want==='walk'?1:0;s.move=lerp(s.move,mv,1-Math.exp(-dt*9));s.p+=dt*(want==='walk'?6:9.5)*rate*(s.move>.02?1:0);hT-=dt;s.hurt=lerp(s.hurt,hT>0?1:0,1-Math.exp(-dt*22));uni.flash.value=Math.max(0,hT)*2.2;
       if(s.atk){T0+=dt/(s.slam?1.45:A*.62);const k=T0;s.wind=ss(0,s.slam?.55:.28,k)*(1-ss(s.slam?.7:.3,s.slam?.78:.42,k));s.hit=ss(s.slam?.7:.3,s.slam?.78:.44,k)*(1-ss(.8,1.1,k));s.roll=ss(.25,.95,k);if(k>1.1){s.atk=s.wind=s.hit=s.roll=s.slam=0}}
-      if(want==='win'){s.move=.0;s.p+=dt*9;M0.pose(B,s);B.root.position.y+=Math.abs(Math.sin(s.t*5))*(id==='boss'?.4:.7)}else M0.pose(B,s)}};
+      if(want==='win'){s.move=.0;s.p+=dt*9;M0.pose(B,s);B.root.position.y+=Math.abs(Math.sin(s.t*5))*(id==='boss'||id==='dragon'?.4:.7)}else M0.pose(B,s)}};
   act.update(0);return act}

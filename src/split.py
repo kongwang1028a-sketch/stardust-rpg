@@ -57,7 +57,7 @@ if(m>10.5){vec3 nb=normalize(vM),an=abs(nb);bool sx=an.x>an.z,sy=an.y>.72;vec2 u
  if(m==14.){float gr=ns(vec3(vU.x*7.,vU.y*1.1,3.)),fi=ns(vec3(vU.x*26.,vU.y*2.2,5.)),ln=1.-smoothstep(0.,.06,abs(gr-.5));dd+=(gr-.5)*.10;o=mix(cs,mix(cm,c,smoothstep(.51,.56,dd)),smoothstep(.34,.39,dd));
   o*=1.-.26*ln;o*=1.+(fi-.5)*.18;}
  if(m==15.){vec2 q=uv*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;vec4 k=cel(q);float cl2=ns(vB*.9);dd+=(k.w-.5)*.20+(cl2-.5)*.22;float hi=smoothstep(.70,.76,dd);
-  o=mix(c*vec3(.44,.56,.62),mix(c*vec3(.70,.82,.74),c,smoothstep(.50,.56,dd)),smoothstep(.34,.40,dd));o=mix(o,c*vec3(1.16,1.12,.92)+vec3(.05,.05,0.),hi);o*=1.-.09*(1.-smoothstep(.02,.12,k.z));}
+  o=mix(c*vec3(.44,.56,.62),mix(c*(c.b>.72?vec3(.74,.82,.92):vec3(.70,.82,.74)),c,smoothstep(.50,.56,dd)),smoothstep(.34,.40,dd));o=mix(o,c.b>.72?vec3(1.):c*vec3(1.16,1.12,.92)+vec3(.05,.05,0.),hi);o*=1.-.09*(1.-smoothstep(.02,.12,k.z));}
  if(m==16.){o=c*(1.02+.10*sin(tm*2.6));o=mix(o,vec3(1.),smoothstep(.55,.95,dot(N,E))*.45);}
  if(m==17.){float rw=floor(vU.y),fx=fract(vU.x+.5*mod(rw,2.))-.5,fy=fract(vU.y);float id=h(vec3(floor(vU.x+.5*mod(rw,2.)),rw,2.));float ed=fy-(.18+1.5*fx*fx);
   o=mix(cs,mix(cm,c,smoothstep(.50,.56,d)),smoothstep(.34,.39,d))*(.90+.22*id);o*=1.-.38*(1.-smoothstep(0.,.10,abs(ed)))-.16*(1.-smoothstep(.0,.35,abs(fy-.98)))*step(0.,ed);o*=ed<0.?.86:1.;o*=1.+(ns(vB*17.)-.5)*.12;}
@@ -89,14 +89,14 @@ h=rep(h,"const BI={};BD.forEach","if(C.wep==='bow')BD.push(['str','sword',0,0,0]
 h=rep(h,"const MAP={body:q=>V(q.x*(1+","const fat=C.fat||1;MAP={body:q=>V(fat*q.x*(1+")
 h=rep(h,"Y(q.y),q.z),\n head","Y(q.y),q.z*fat),\n head")
 h=rep(h,"MAP.lhand=q=>V(q.x-h.x,q.y+h.y,q.z+h.z)}\nlet mode='head';","MAP.lhand=q=>V(q.x-h.x*Math.sign(q.x),q.y+h.y,q.z+h.z)}\nmode='head';")
-h=rep(h,"pouch:'#b0713f'};","pouch:'#b0713f',hairK:'#c98328',cap:'#cf8a2e',glove:'#7d4c2e',gloveM:'glove',foot:'#4a2d1b',belt:'#97643f',collar:'#5478bb',...C.K};\nconst is={};is[C.id]=1;")
+h=rep(h,"pouch:'#b0713f'};","pouch:'#b0713f',hairK:'#c98328',cap:'#cf8a2e',glove:'#7d4c2e',gloveM:'glove',foot:'#4a2d1b',belt:'#97643f',collar:'#5478bb',...C.K};\nconst is={};is[C.id]=1;const GR=C.gear||{},HATTED=GR.head==='cap'||(!GR.head&&(is.mage||is.archer)),PADS=is.sword||GR.pads;")
 h=rep(h,"const A=C3(K.hair),B=C3(K.hairD),Dk=C3('#c98328');","const A=C3(K.hair),B=C3(K.hairD),Dk=C3(K.hairK);")
-h=rep(h,"  a0*=D;t0*=D;a1*=D;t1*=D;","  if(C.hs){a0*=-1;a1*=-1;cur*=-1}if(C.hair==='archer'){r1=1+(r1-1)*.72;bul*=.6}a0*=D;t0*=D;a1*=D;t1*=D;")
+h=rep(h,"  a0*=D;t0*=D;a1*=D;t1*=D;","  if(C.hs){a0*=-1;a1*=-1;cur*=-1}if(HATTED&&!is.mage){r1=1+(r1-1)*.72;bul*=.6}a0*=D;t0*=D;a1*=D;t1*=D;")
 h=rep(h,"add(cap,{c:'#cf8a2e'","add(cap,{c:K.cap")
 # 髮型切段
 a=h.index("  // 後腦：下、中、上三層");b=h.index("  // 瀏海：右側分線");c=h.index("  // 頭頂：從髮旋放射");d=h.index("  // 翹起的髮尾");e=h.index("  tuft([[.08,6.48");f=h.index("}\n",h.index("tuft([[.66,6.1"))
 short=h[a:b];fr=h[b:c];top=h[c:d];tuftd=h[d:e];tufts=h[e:f]
-h=h[:a]+tuftd+"  if(C.hair==='old'){for(let i=0;i<9;i++){const k=i-4;lock(180+k*20,58,180+k*24,118-(i%2)*8,1.1,.26,{tone:(i%2)*.3,bul:.05,th:.1,fl:.1})}for(const s of[1,-1]){lock(s*74,58,s*78,116,1.05,.17,{tone:.2,bul:.04,th:.08});lock(s*96,56,s*100,114,1.1,.2,{bul:.05,th:.1,fl:.08})}}\n  if(C.hair==='knight'||C.hair==='archer'){\n"+short+"  }\n  if(C.hair==='knight'||C.hair==='archer'){\n"+fr+"  }\n  if(C.hair==='knight'){\n"+top+"  }\n  if(C.hair==='knight'){\n"+tufts+"  }\n  extraHair(tuft);\n"+h[f:]
+h=h[:a]+tuftd+"  if(C.hair==='old'){for(let i=0;i<9;i++){const k=i-4;lock(180+k*20,58,180+k*24,118-(i%2)*8,1.1,.26,{tone:(i%2)*.3,bul:.05,th:.1,fl:.1})}for(const s of[1,-1]){lock(s*74,58,s*78,116,1.05,.17,{tone:.2,bul:.04,th:.08});lock(s*96,56,s*100,114,1.1,.2,{bul:.05,th:.1,fl:.08})}}\n  if(C.hair==='knight'||C.hair==='archer'){\n"+short+"  }\n  if(C.hair==='knight'||C.hair==='archer'){\n"+fr+"  }\n  if((C.hair==='knight'||C.hair==='archer')&&!HATTED){\n"+top+"  }\n  if(C.hair==='knight'&&!HATTED){\n"+tufts+"  }\n  extraHair(tuft);\n"+h[f:]
 h=rep(h,"/* ===== 軀幹 ===== */\n","//@@HEADGEAR\n/* ===== 軀幹 ===== */\n")
 h=rep(h,"{ // 立領","if(C.collar!==0){ // 立領");h=rep(h,"{ // 下襬\n","if(is.sword||is.archer){ // 下襬\n")
 h=rep(h,"add(shell(R,gap,.05,8,48),{c:K.blue","add(shell(R,gap,.05,8,48),{c:K.collar")
@@ -114,11 +114,14 @@ h=rep(h,"const at=(g,o={})=>add(xf(g,{t:[hc.x","const at=(g,o={})=>add((q=>sg2>0
 h=rep(h,"at(xf(sell(.028,.1,.15,3,3),{t:[.095,-.03,0]}),{c:K.lea,ol:.6});","if(GM!=='skin')at(xf(sell(.028,.1,.15,3,3),{t:[.095,-.03,0]}),{c:K.lea,ol:.6});")
 h=rep(h,"add(g,{c:GL,m:'glove',w:H,...o}),W=","add(g,{c:GL,m:GM,w:H,...o}),W=")
 i=h.index("  // 肩甲：圓頂");j=h.index("  /* ===== 腿 ===== */")
-h=h[:i]+"  if(is.sword){\n"+h[i:j]+"  }\n"+h[j:]
+pad=h[i:j]
+pad=rep(pad,"c:'#c6c6cf'","c:K.pad2||'#c6c6cf'").replace("c:'#e4e3e8'","c:K.padR||'#e4e3e8'");pad=rep(pad,"m:'metal',w:pw","m:GR.padM||'metal',w:pw");pad=rep(pad,"{c:K.steel}","{c:K.pad||K.steel}")
+h=h[:i]+"  if(PADS){\n"+pad+"  }\n"+h[j:]
 h=rep(h,"{c:'#4a2d1b',m:'leather'}","{c:K.foot,m:'leather'}")
 h=rep(h,"{c:K.lea,m:'boot',w:S});\n  const an","{c:K.bootC||K.lea,m:'boot',w:S});\n  const an")
 i=h.index("/* ===== 長劍");j=h.index("/* ===== 臉部貼圖")
-h=h[:i]+"//@@OUTFIT\nif(C.wep==='sword'){\n"+h[i:j]+"}\n//@@WEAPON\n"+h[j:]
+sw=h[i:j];sw=rep(sw,"const w=.185,L0=-.45,L1=-2.25,TP=-2.62","const T=GR.w||2,w=[0,.15,.185,.25,.235][T],L0=-.45,L1=[0,-1.55,-2.25,-2.4,-2.4][T],TP=[0,-1.9,-2.62,-2.85,-2.9][T]");sw=rep(sw,"uv:(q,k,g)=>BU[k]});","uv:(q,k,g)=>BU[k]});swordDeco(sw,T,w);")
+h=h[:i]+"//@@OUTFIT\nif(C.wep==='sword'){\n"+sw+"}\n//@@WEAPON\n"+h[j:]
 # 臉
 h=rep(h,"const S=1024,cv","const S=1024,F0=C.face||{},ir=F0.iris||['#16357c','#2a62b8','#5b9be4','#a8d8fb','#152b63','#0e2152'],SQ=F0.sq||.74,cv")
 h=rep(h,"cv.width=cv.height=S;const g=cv.getContext('2d');","cv.width=cv.height=S*(C.res||1);const g=cv.getContext('2d');g.scale(C.res||1,C.res||1);")
