@@ -81,6 +81,22 @@ function cone(b,d,l,w,n=4,fl=.6,bend=0){b=V(...b);d=V(...d).normalize();const s=
   p.push(b.clone().addScaledVector(d,l).addScaledVector(y,bend));for(let c=0;c<n;c++){const e=(c+1)%n;i.push(c,n+c,e,e,n+c,n+e,n+c,n*2,n+e)}return fix({p,i,rows:3,cols:n,tip:n*2,n})}
 const tipC=(a,b,m)=>{a=C3(a);b=C3(b);return(q,s,k,g)=>k===g.tip?b:k>=g.n?a.clone().lerp(b,m??.35):a};
 '''
+core=rep(core,"#ifdef SWAY\nuniform float tm;float vS;\n#endif","uniform float tm,sway;float vS;")
+core=rep(core,"#ifdef SWAY\nvS=IM[3].x*.7+IM[3].z*.4;\n#endif","vS=IM[3].x*.7+IM[3].z*.4;")
+core=rep(core,"#ifdef SWAY\ntransformed.x+=","if(sway>0.){transformed.x+=")
+core=rep(core,"transformed.z+=cos(tm*1.1+vS)*.014*max(0.,position.y-.8);\n#endif","transformed.z+=cos(tm*1.1+vS)*.014*max(0.,position.y-.8);}")
+core=rep(core,"tm:TM,det:{value:1},","tm:TM,sway:{value:0},det:{value:1},")
+core=rep(core,"const mkMat=(uni,out,skin,sway)=>","const mkMat=(uni,out,skin)=>")
+core=rep(core,"defines:{...(out?{OUT:1}:{}),...(sway?{SWAY:1}:{})}","defines:out?{OUT:1}:{}")
+core=rep(core,"if(lea){float e=.014,","""vec3 NB=normalize(vM),AN=abs(NB);bool SX=AN.x>AN.z,SY=AN.y>.72;vec2 UV=SY?vB.xz:SX?vB.zy:vB.xy,CQ=vec2(0.);
+if(lea)CQ=UV*(m==9.?74.:m==10.?60.:56.)+1.6*vec2(ns(vB*7.),ns(vB*7.+7.));else if(m==1.)CQ=UV*5.2+.6*vec2(ns(vB*3.),ns(vB*3.+5.));else if(m==13.)CQ=UV*1.5+.5*ns(vB*1.3);else if(m==15.)CQ=UV*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;
+vec4 CE=vec4(0.);if(lea||m==1.||m==13.||m==15.)CE=cel(CQ);
+if(lea){float e=.014,""")
+core=rep(core,"*fq,l2=","*fq,l2=").replace("uv+=1.6*vec2(ns(vB*7.),ns(vB*7.+7.));","uv=CQ;")
+core=rep(core," ce=cel(uv);"," ce=CE;")
+core=rep(core,"vec4 dn=cel(uv*5.2+.6*vec2(ns(vB*3.),ns(vB*3.+5.)));","vec4 dn=CE;")
+core=rep(core,"vec4 k=cel(uv*1.5+.5*ns(vB*1.3));","vec4 k=CE;")
+core=rep(core,"vec2 q=uv*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;vec4 k=cel(q);","vec4 k=CE;")
 open('core.js','w').write(core)
 # ---------- human
 h=s

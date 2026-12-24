@@ -42,9 +42,7 @@ const VS=`attribute vec3 color,onor,bp;attribute vec4 dat;varying vec3 vC,vB,vN,
 #include <common>
 #include <skinning_pars_vertex>
 uniform float ow;
-#ifdef SWAY
-uniform float tm;float vS;
-#endif
+uniform float tm,sway;float vS;
 void main(){vC=color;vB=bp;vD=dat;vU=uv;
 #ifdef USE_INSTANCING
 mat4 IM=instanceMatrix;
@@ -65,17 +63,13 @@ mat3 Q=normalMatrix*mat3(skinMatrix);
 #else
 mat3 Q=normalMatrix*mat3(IM);objectNormal=mat3(IM)*objectNormal;
 #endif
-#ifdef SWAY
 vS=IM[3].x*.7+IM[3].z*.4;
-#endif
 vL=normalize(vec3(-.42,.62,.66))*Q;vM=normal;
 vec3 transformed=position;
 #ifdef USE_SKINNING
 #include <skinning_vertex>
 #endif
-#ifdef SWAY
-transformed.x+=sin(tm*1.3+vS)*.022*max(0.,position.y-.8);transformed.z+=cos(tm*1.1+vS)*.014*max(0.,position.y-.8);
-#endif
+if(sway>0.){transformed.x+=sin(tm*1.3+vS)*.022*max(0.,position.y-.8);transformed.z+=cos(tm*1.1+vS)*.014*max(0.,position.y-.8);}
 vN=normalize(normalMatrix*objectNormal);vec4 mv=modelViewMatrix*IM*vec4(transformed,1.);
 #ifdef OUT
 mv.xyz+=vN*ow*dat.y;mv.z-=.012;
@@ -131,10 +125,13 @@ if(m==3.){s1=vec3(.965,.80,.745);s2=vec3(.86,.655,.61);d=d+.13+.10*vD.w-(g1-.5)*
 float wm=smoothstep(.06,.4,c.r-c.b),lu=dot(c,vec3(.33));if(m==2.){s1=mix(vec3(.86,.83,.93),vec3(.93,.80,.62),wm);s2=mix(vec3(.68,.64,.82),vec3(.80,.60,.42),wm);}
 if(m==5.||m==9.||m==10.){s1=vec3(.80,.73,.72);s2=vec3(.60,.50,.52);}
 bool lea=m==5.||m==9.||m==10.;vec4 ce=vec4(0.);float cv=0.,ga=0.,wear=0.;
+vec3 NB=normalize(vM),AN=abs(NB);bool SX=AN.x>AN.z,SY=AN.y>.72;vec2 UV=SY?vB.xz:SX?vB.zy:vB.xy,CQ=vec2(0.);
+if(lea)CQ=UV*(m==9.?74.:m==10.?60.:56.)+1.6*vec2(ns(vB*7.),ns(vB*7.+7.));else if(m==1.)CQ=UV*5.2+.6*vec2(ns(vB*3.),ns(vB*3.+5.));else if(m==13.)CQ=UV*1.5+.5*ns(vB*1.3);else if(m==15.)CQ=UV*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;
+vec4 CE=vec4(0.);if(lea||m==1.||m==13.||m==15.)CE=cel(CQ);
 if(lea){float e=.014,h0=lh(vB,m);vec3 G=vec3(lh(vB+vec3(e,0,0),m)-h0,lh(vB+vec3(0,e,0),m)-h0,lh(vB+vec3(0,0,e),m)-h0)/e;vec3 nb=normalize(vM);G-=nb*dot(G,nb);
  d+=clamp(-dot(G,vL)*.055,-.22,.2)-(g1-.5)*.05;cv=1.-smoothstep(.0,.16,h0);
- vec3 an=abs(nb);float fq=m==9.?74.:m==10.?60.:56.;bool sx=an.x>an.z,sy=an.y>.72;vec2 uv=(sy?vB.xz:sx?vB.zy:vB.xy)*fq,l2=sy?vL.xz:sx?vL.zy:vL.xy;uv+=1.6*vec2(ns(vB*7.),ns(vB*7.+7.));
- ce=cel(uv);ga=1.-smoothstep(.25,.8,max(fwidth(uv.x),fwidth(uv.y)));d+=dot(ce.xy,l2)*.055*ga;
+ vec3 an=abs(nb);float fq=m==9.?74.:m==10.?60.:56.;bool sx=an.x>an.z,sy=an.y>.72;vec2 uv=(sy?vB.xz:sx?vB.zy:vB.xy)*fq,l2=sy?vL.xz:sx?vL.zy:vL.xy;uv=CQ;
+ ce=CE;ga=1.-smoothstep(.25,.8,max(fwidth(uv.x),fwidth(uv.y)));d+=dot(ce.xy,l2)*.055*ga;
  // 磨損：鞋頭、鞋跟、指節與隨機擦痕
  float sc=smoothstep(.56,.74,ns(vB*vec3(3.1,4.,3.1)+3.));wear=sc*.45;
  if(m==10.)wear+=(smoothstep(.62,.86,vB.z)*.65+smoothstep(-.18,-.34,vB.z)*.4)*smoothstep(.6,.3,vB.y);
@@ -150,7 +147,7 @@ float hs=.5,hf=.5;if(m==2.){float id=floor((vU.x+5.)/10.),u=vU.x-id*10.;if(id<.5
 if(m==2.){float az=atan(vB.x,vB.z+.05);float z=.10*abs(fract(az*3.4)-.5)+.05*sin(az*9.);float y=vB.y-5.98-z+.18*(1.-cos(az))*.35;
  float w=mix(.085,.02+.12*hs*hs+.07*hf,det);float k=(1.-smoothstep(w,w+.03,abs(y)))*smoothstep(.35,.6,dot(N,E))*a;o=mix(o,mix(vec3(1.),vec3(1.,.95,.76),wm)*mix(.55,1.,smoothstep(.2,.6,lu)),k*mix(.4,.72,smoothstep(.2,.6,lu)));}
 if(m==1.){vec3 nb=normalize(vM),an=abs(nb);bool sx=an.x>an.z,sy=an.y>.72;vec2 uv=sy?vB.xz:sx?vB.zy:vB.xy,l2=sy?vL.xz:sx?vL.zy:vL.xy;
- vec4 dn=cel(uv*5.2+.6*vec2(ns(vB*3.),ns(vB*3.+5.)));float dm=dot(dn.xy,l2)*smoothstep(0.,.35,dn.z)*det;       // 鎚痕
+ vec4 dn=CE;float dm=dot(dn.xy,l2)*smoothstep(0.,.35,dn.z)*det;       // 鎚痕
  bool gold=c.r-c.b>.25;vec3 R=reflect(-E,N);float r=R.y*.62-R.x*.38+dm*.34+(g1-.5)*.16;
  float sky=smoothstep(-.02,.10,r),hz=1.-smoothstep(.0,.13,abs(r+.09)),hi=smoothstep(.50,.62,r),gd=smoothstep(-.18,-.75,r);
  vec3 lo=gold?vec3(.62,.44,.30):vec3(.56,.57,.68),up=gold?vec3(1.08,1.02,.92):vec3(1.02,1.03,1.07);
@@ -184,11 +181,11 @@ if(m==6.){o+=vec3(.12,.25,.3)*smoothstep(.1,-.6,N.y);}
 if(m>10.5){vec3 nb=normalize(vM),an=abs(nb);bool sx=an.x>an.z,sy=an.y>.72;vec2 uv=sy?vB.xz:sx?vB.zy:vB.xy;
  vec3 cs=c*vec3(.58,.54,.68),cm=c*vec3(.80,.77,.85);float dd=d;
  if(m==12.){float f=ns(vec3(vB.x*13.,vB.y*4.+vB.z*3.,vB.z*13.));dd+=(f-.5)*.16*(.4+.6*det);o=mix(cs,mix(cm,c,smoothstep(.52,.58,dd)),smoothstep(.33,.38,dd));o*=1.+(f-.5)*.12;}
- if(m==13.){vec4 k=cel(uv*1.5+.5*ns(vB*1.3));float sp=ns(vB*24.),cr=1.-smoothstep(0.,.035,abs(ns(vB*1.5)-.5));dd+=(g1-.5)*.12;o=mix(cs,mix(cm,c,smoothstep(.51,.56,dd)),smoothstep(.34,.39,dd));
+ if(m==13.){vec4 k=CE;float sp=ns(vB*24.),cr=1.-smoothstep(0.,.035,abs(ns(vB*1.5)-.5));dd+=(g1-.5)*.12;o=mix(cs,mix(cm,c,smoothstep(.51,.56,dd)),smoothstep(.34,.39,dd));
   o*=1.+(k.w-.5)*.12;o*=1.-.18*cr;o*=1.+(sp-.5)*.15;o=mix(o,o*1.14+.02,smoothstep(.72,.8,ns(vB*9.+3.))*.5);}
  if(m==14.){float gr=ns(vec3(vU.x*7.,vU.y*1.1,3.)),fi=ns(vec3(vU.x*26.,vU.y*2.2,5.)),ln=1.-smoothstep(0.,.06,abs(gr-.5));dd+=(gr-.5)*.10;o=mix(cs,mix(cm,c,smoothstep(.51,.56,dd)),smoothstep(.34,.39,dd));
   o*=1.-.26*ln;o*=1.+(fi-.5)*.18;}
- if(m==15.){vec2 q=uv*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;vec4 k=cel(q);float cl2=ns(vB*.9);dd+=(k.w-.5)*.20+(cl2-.5)*.22;float hi=smoothstep(.70,.76,dd);
+ if(m==15.){vec4 k=CE;float cl2=ns(vB*.9);dd+=(k.w-.5)*.20+(cl2-.5)*.22;float hi=smoothstep(.70,.76,dd);
   o=mix(c*vec3(.44,.56,.62),mix(c*(c.b>.72?vec3(.74,.82,.92):vec3(.70,.82,.74)),c,smoothstep(.50,.56,dd)),smoothstep(.34,.40,dd));o=mix(o,c.b>.72?vec3(1.):c*vec3(1.16,1.12,.92)+vec3(.05,.05,0.),hi);o*=1.-.09*(1.-smoothstep(.02,.12,k.z));}
  if(m==16.){o=c*(1.02+.10*sin(tm*2.6));o=mix(o,vec3(1.),smoothstep(.55,.95,dot(N,E))*.45);}
  if(m==17.){float rw=floor(vU.y),fx=fract(vU.x+.5*mod(rw,2.))-.5,fy=fract(vU.y);float id=h(vec3(floor(vU.x+.5*mod(rw,2.)),rw,2.));float ed=fy-(.18+1.5*fx*fx);
@@ -202,9 +199,9 @@ o=mix(o*tint,vec3(1.,.35,.3),flash*.5);gl_FragColor=vec4(mix(o,fogC,smoothstep(f
 #endif
 }`;
 
-const mkUni=o=>({face:{value:null},flash:{value:0},tm:TM,det:{value:1},ow:{value:.026},fogC:FOGC,fogR:FOGR,tint:{value:new THREE.Color(1,1,1)},...o});
+const mkUni=o=>({face:{value:null},flash:{value:0},tm:TM,sway:{value:0},det:{value:1},ow:{value:.026},fogC:FOGC,fogR:FOGR,tint:{value:new THREE.Color(1,1,1)},...o});
 const TM={value:0},FOGC={value:new THREE.Color('#9fd3f2')},FOGR={value:new THREE.Vector2(1e4,2e4)};
-const mkMat=(uni,out,skin,sway)=>new THREE.ShaderMaterial({uniforms:uni,vertexShader:VS,fragmentShader:FS,skinning:!!skin,extensions:{derivatives:true},side:out?THREE.BackSide:THREE.FrontSide,defines:{...(out?{OUT:1}:{}),...(sway?{SWAY:1}:{})}});
+const mkMat=(uni,out,skin)=>new THREE.ShaderMaterial({uniforms:uni,vertexShader:VS,fragmentShader:FS,skinning:!!skin,extensions:{derivatives:true},side:out?THREE.BackSide:THREE.FrontSide,defines:out?{OUT:1}:{}});
 function toGeo(skin=true){const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);
   g.setAttribute('position',F(O.pos,3));g.setAttribute('bp',F(O.bp,3));g.setAttribute('normal',F(O.nor,3));g.setAttribute('onor',F(O.on,3));g.setAttribute('color',F(O.col,3));g.setAttribute('dat',F(O.dat,4));g.setAttribute('uv',F(O.uv,2));
   if(skin){g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(O.si,4));g.setAttribute('skinWeight',F(O.sw,4))}g.setIndex(new THREE.Uint32BufferAttribute(O.idx,1));g.tris=O.idx.length/3;return g}

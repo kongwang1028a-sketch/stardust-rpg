@@ -8,7 +8,7 @@
 <meta name="claude:search" content="可在手機與電腦瀏覽器遊玩的 3D 角色扮演遊戲《星屑大陸》，玩法類似經典線上 RPG。選劍士、法師或弓箭手，點地面移動、點怪物攻擊，升級、分配素質點、學技能、撿寶，換裝備外觀會跟著變。地圖有村莊、草原、丘陵、森林、祭壇、雪原與火山，首領是古樹巨人和熔岩巨龍。有音樂音效、多個存檔、匯出匯入，也能架伺服器和朋友一起玩。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--blue:#2b5ca8;--deep:#132a4f;--gold:#f4b73a;--paper:#fbf8f0;--ink:#1d2433;--hp:#e5484d;--sp:#3b82f6;--xp:#f4b73a;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -23,6 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 </head>
 <body>
+<div id="load" role="status"><div><b>星屑大陸</b><div class="ln"><i id="ldBar"></i></div><p id="ldTxt">載入中…</p></div></div>
 
 <style>
 #game{position:fixed;inset:0}
@@ -181,6 +182,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #title .row2{justify-content:center}
 #title .btn{min-height:48px;font-size:16px;padding:0 22px}
 #title .btn.primary{background:var(--gold);color:#3a2a05;box-shadow:0 3px 0 #b07a12}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(#6fb8ea,#bfe4f7 62%,#8fc65a 62%,#6ea548);color:#fff;text-align:center;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#load b{display:block;font-size:44px;font-weight:900;letter-spacing:.06em;text-shadow:0 3px 0 #1d4a8c,0 6px 14px rgba(0,0,0,.35)}#load .ln{width:min(260px,70vw);height:14px;margin:22px auto 10px;border-radius:99px;background:rgba(19,42,79,.55);border:2px solid #fff;overflow:hidden}#load .ln i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(.03);transform-origin:0 50%;transition:transform .35s ease-out}#load p{margin:0;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #title .help{margin:12px 0 0;font-size:12px;opacity:.7}
 </style>
 <div id="title">
@@ -194,9 +196,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById('ldTxt').textContent='載入失敗，請檢查網路後重新整理'"></script>
 <script>
-{
+(async()=>{
 const $=i=>document.getElementById(i);
 const PI=Math.PI;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -284,6 +286,9 @@ function zoneAt(x,z){if(inTown(x,z))return'星屑鎮';if(z>10)return'星屑草�
 const SONG={'星屑鎮':'town','星屑草原':'field','碎石丘陵':'hills','灰狼森林':'forest','古樹祭壇':'forest','霜晶雪原':'snow','熔岩火山':'lava','巨龍巢穴':'lava'},FOGS={'霜晶雪原':0xcfe3f3,'熔岩火山':0x6b3a34,'巨龍巢穴':0x5a2c2a},WARPS={'古樹祭壇':[0,-47],'霜晶雪原':[3,-79],'熔岩火山':[-4,-133]};
 let seed=11;const srand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646};
 
+/* ---------- 載入：分段做，不讓畫面卡住 ---------- */
+let tk=performance.now();const frame=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;tk=performance.now();r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});
+const tick=()=>performance.now()-tk>14?frame():null;let ldP=.03;const loadTo=(p,t)=>{ldP=Math.max(ldP,p);$('ldBar').style.transform=`scaleX(${ldP})`;if(t)$('ldTxt').textContent=t};
 /* ---------- 3D 場景 ---------- */
 const wrap=$('game');
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -297,6 +302,11 @@ function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xffffff,0x5b7a3e,.78));
 const sun=new THREE.DirectionalLight(0xfff1d6,.75);sun.position.set(-20,40,20);scene.add(sun);
+/* 著色器先在背景編譯：three 一建立程式就會去問結果而停住，這裡讓它先不要問 */
+renderer.debug.checkShaderErrors=false;const GLX=renderer.getContext(),KHR=GLX.getExtension('KHR_parallel_shader_compile'),SIG={},pend=new Set();
+function precompile(objs,sc=scene,cam=camera){const own=Object.prototype.hasOwnProperty.call(sc,'traverse');GLX.getProgramParameter=function(p,n){if(n===GLX.ACTIVE_UNIFORMS){pend.add(p);throw SIG}return WebGL2RenderingContext.prototype.getProgramParameter.call(GLX,p,n)};
+  sc.traverse=cb=>{for(const o of objs)try{cb(o)}catch(e){if(e!==SIG)throw e}};try{renderer.compile(sc,cam)}catch(e){if(e!==SIG)console.warn(e)}finally{if(!own)delete sc.traverse;delete GLX.getProgramParameter}GLX.flush()}
+async function compiled(a,b){const t0=performance.now(),n=pend.size||1;if(!KHR)for(const p of pend){await frame();GLX.getProgramParameter(p,GLX.LINK_STATUS);pend.delete(p);loadTo(a+(b-a)*(1-pend.size/n))}while(KHR&&pend.size&&performance.now()-t0<25000){for(const p of pend)if(GLX.getProgramParameter(p,KHR.COMPLETION_STATUS_KHR))pend.delete(p);loadTo(a+(b-a)*(1-pend.size/n));if(pend.size)await frame()}}
 
 const mats={};
 const M=(c,basic)=>{const k=c+(basic?'b':'l');return mats[k]||(mats[k]=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}))};
@@ -313,6 +323,7 @@ function blob(r){const m=new THREE.Mesh(geo.blob,shadowMat);m.rotation.x=-PI/2;m
 
 /* ---------- 3D 模型庫 ---------- */
 /*K3*/return{human,mob,buildWorld,bag,TM,FOGR,FOGC}})();
+const samples=K3.shaderSamples();if(window.WebGL2RenderingContext&&GLX instanceof WebGL2RenderingContext)precompile(samples);await frame();loadTo(.08,'正在畫地圖…');
 /* 小地圖底圖 */
 const W=90,Z0=-194,D_=260;
 const groundCanvas=(()=>{
@@ -341,7 +352,7 @@ const groundCanvas=(()=>{
 const colliders=[];
 const free=(x,z,m)=>Math.abs(x-pathX(z))>3.6&&!(Math.abs(x)<25&&z>35)&&!(Math.abs(x)<11.5&&z>13)&&Math.hypot(x,z+58)>14.5&&Math.hypot(x,z-ARENA)>16.5&&colliders.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+m);
 K3.FOGR.value.set(34,76);
-const WORLD=K3.buildWorld(scene,renderer,{pathX,srand,colliders,layout(tree,rockDeco,ext){
+let wn=0;const WORLD=await K3.buildWorld(scene,renderer,{pathX,srand,colliders,tick:()=>{loadTo(.08+.27*Math.min(1,++wn/42));return tick()},layout(tree,rockDeco,ext){
   const scatter=(n,z0,z1,fn,m=2.5)=>{let k=0,tries=0;while(k<n&&tries++<n*40){const x=srand()*84-42,z=z0+srand()*(z1-z0);if(free(x,z,m)){fn(x,z);k++}}};
   scatter(26,12,34,(x,z)=>tree(x,z,'round',.8+srand()*.5));
   scatter(26,-18,8,(x,z)=>rockDeco(x,z,.6+srand()*.9),2);
@@ -359,7 +370,7 @@ scene.background=K3.FOGC.value;const fogTo=new THREE.Color(0x9fd3f2),SKY=new THR
 /* ---------- 3D 角色 ---------- */
 const HL=.5,ACT={};
 const dropActor=a=>{a.hero.parent&&a.hero.parent.remove(a.hero);if(a.trail){scene.remove(a.trail);a.trail.geometry.dispose()}a.hero.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})};
-function wearLook(first){const a=K3.geared(S.cls,S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:.5});if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();if(!first)NET.send({t:'look',look:NET.lookOf()})}
+function wearLook(first){const a=K3.geared(S.cls,S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:.5});if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();a.faces(t=>renderer.initTexture(t));if(!first)NET.send({t:'look',look:NET.lookOf()})}
 function hero3d(cls){const a=ACT[cls]||(ACT[cls]=K3.human(cls,{LOD:cls in CLASSES?HL:.42,scale:.375,ow:.013,det:.3,res:.5})),g=new THREE.Group();g.rotation.order='YXZ';g.add(a.hero);if(a.trail)scene.add(a.trail);if(cls in CLASSES)a.xray();const b=blob(.75);g.add(b);return{g,p:null,k3:a,b}}
 
 /* ---------- 狀態 ---------- */
@@ -398,15 +409,16 @@ function makeNpc(kind,x,z,name,o){const h=hero3d(kind);h.g.position.set(x,0,z);s
   const hit=at(new THREE.Mesh(new THREE.CylinderGeometry(1,1,2.6,8),M(0xffffff)),0,1.3,0);hit.visible=false;h.g.add(hit);
   const lbl=document.createElement('div');lbl.className='nlbl';lbl.textContent=name;labels.appendChild(lbl);
   const n={kind,name,g:h.g,k3:h.k3,mark,lbl,ph:Math.random()*6};hit.userData.npc=n;pickables.push(hit);npcs.push(n);colliders.push({x,z,r:.6})}
+loadTo(.36,'角色正在集合…');await frame();
 makeNpc('heal',-5,52,'治療師 莉娜',{cloth:0xf4f1ea,pants:0xf4f1ea,hair:0xff9fb8,hat:'nurse',robe:1});
-makeNpc('shop',5,52,'道具商 老馬',{cloth:0xa0703a,pants:0x4a3a28,hair:0x9a9a9a,hat:'band'});
+await frame();makeNpc('shop',5,52,'道具商 老馬',{cloth:0xa0703a,pants:0x4a3a28,hair:0x9a9a9a,hat:'band'});
 
 /* 標題畫面角色 */
 const heroes=new THREE.Group();scene.add(heroes);const heroMap={};
-['sword','mage','archer'].forEach((k,i)=>{const c=CLASSES[k],h=hero3d(k);h.g.position.set((i-1)*1.9,0,i===1?33.4:34);h.g.rotation.y=PI;heroes.add(h.g);heroMap[k]=h});
+for(const[i,k]of['sword','mage','archer'].entries()){await frame();loadTo(.4+i*.05);const h=hero3d(k);h.g.position.set((i-1)*1.9,0,i===1?33.4:34);h.g.rotation.y=PI;heroes.add(h.g);heroMap[k]=h}
 
 /* ---------- 怪物 ---------- */
-function makeMon(id){const d=MONS[id],B=K3.mob(id,{LOD:d.boss?.7:.6,scale:.375,ow:d.boss?.022:.015,det:.4}),g=new THREE.Group();g.add(B.hero);g.add(blob(d.r*1.15));
+function makeMon(id){const d=MONS[id],B=K3.mob(id,{LOD:d.boss?.7:.6,scale:.375,ow:d.boss?.022:.015,det:.4}),g=new THREE.Group();g.add(B.hero);B.hero.visible=false;g.add(blob(d.r*1.15));
   const hit=at(new THREE.Mesh(new THREE.CylinderGeometry(d.r+.5,d.r+.5,d.boss?6:d.h,8),M(0xffffff)),0,(d.boss?6:d.h)/2,0);hit.visible=false;g.add(hit);
   const m={id,d,g,B,hit,hp:d.hp,dead:false,state:'idle',chasing:false,atkT:1,wanderT:rnd(1,4),dest:null,home:{x:0,z:0},respawnT:0,hurtT:0,lunge:0,phase:Math.random()*6,slamT:6,fade:0};
   hit.userData.mon=m;pickables.push(hit);
@@ -671,9 +683,9 @@ function startGame(s){
   P={g:h.g,k3:null,b:h.b,bubT:0,dest:null,target:null,pending:null,npcGo:null,atkT:0,potT:0,cds:{},swing:0,spin:0,lastHit:-99,walk:0,regT:0};
   const pos=Array.isArray(S.pos)?S.pos:[0,43];P.g.position.set(clamp(+pos[0]||0,-43,43),0,clamp(+pos[1]||43,S.boss?ZN:GATEZ,64));scene.add(P.g);wearLook(true);
   P.lbl=document.createElement('div');P.lbl.className='plbl';P.lbl.innerHTML='<span class="bub" style="display:none"></span><b></b>';P.lbl.querySelector('b').textContent=S.name;P.bub=P.lbl.querySelector('.bub');labels.appendChild(P.lbl);
-  if(!mons.length)spawnAll();setupSkillBtns();mode='game';$('title').hidden=true;$('hud').hidden=false;camSnap();curZone='';mapT=9;{const z=zoneAt(P.g.position.x,P.g.position.z);K3.FOGC.value.setHex(FOGS[z]||0x9fd3f2)}
+  setupSkillBtns();mode='game';$('title').hidden=true;$('hud').hidden=false;camSnap();curZone='';mapT=9;{const z=zoneAt(P.g.position.x,P.g.position.z);K3.FOGC.value.setHex(FOGS[z]||0x9fd3f2)}
   log(`歡迎來到星屑大陸，${S.name}！`,'gold');if(S.lv<3)log('點地面移動、點怪物攻擊。走出北邊村門就是練功區。');save();NET.ui();if(NET.inv.room)NET.render()}
-function toTitle(){NET.leave();for(const o of document.querySelectorAll('.ov'))o.hidden=true;$('dead').hidden=true;scene.remove(P.g);dropActor(P.k3);P.lbl.remove();drops.forEach(d=>scene.remove(d.m));drops.length=0;projs.forEach(p=>scene.remove(p.m));projs.length=0;fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;P.target=null;mons.forEach(placeMon);for(const m of mons)m.lbl.style.display='none';
+function toTitle(){NET.leave();for(const o of document.querySelectorAll('.ov'))o.hidden=true;$('dead').hidden=true;scene.remove(P.g);dropActor(P.k3);P.lbl.remove();drops.forEach(d=>scene.remove(d.m));drops.length=0;projs.forEach(p=>scene.remove(p.m));projs.length=0;fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;P.target=null;mons.forEach(placeMon);for(const m of mons){m.lbl.style.display='none';m.B.hero.visible=false}
   S=null;P=null;mode='title';heroes.visible=true;destRing.visible=tgtRing.visible=false;$('hud').hidden=true;K3.FOGC.value.copy(SKY);AU.play('town');showTitle()}
 function showTitle(){const L=store.all().filter(x=>x.s).sort((a,b)=>(+b.s.t||0)-(+a.s.t||0)),last=L[0];$('title').hidden=false;
   $('cards').innerHTML=Object.keys(CLASSES).map(k=>{const c=CLASSES[k],ic={sword:'<path d="M35 5h8v8L24 32l-8-8z" fill="#dfe6ee"/><path d="M12 27l9 9-3 3-9-9z" fill="#d9a520"/><path d="M9 35l4 4-6 6-4-4z" fill="#8a6a42"/>',mage:'<rect x="22" y="15" width="4" height="30" rx="2" fill="#a0703a"/><circle cx="24" cy="11" r="8" fill="#b08cff"/><circle cx="21" cy="8" r="2.5" fill="#fff" opacity=".7"/>',archer:'<path d="M15 5Q42 24 15 43" stroke="#c99a5a" stroke-width="4" fill="none"/><path d="M15 5V43" stroke="#eee" stroke-width="1.5"/><path d="M8 24H40M34 19l6 5-6 5" stroke="#ddd" stroke-width="2.5" fill="none"/>'}[k];
@@ -697,14 +709,22 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t
     saveT+=dt;if(saveT>8){saveT=0;save()}}
   else titleCam(dt);
   updFx(dt);WORLD.cull(camera);renderer.render(scene,camera);slowCheck(t);updLabels(dt)}
-requestAnimationFrame(loop);
+/* 怪物先生好、地面分條畫、模型先送進顯示卡，最後才開場 */
+loadTo(.54,'怪物正在就位…');for(const id in SPAWN)for(let i=0;i<SPAWN[id][0];i++){await tick();makeMon(id)}
+{const meshes=[];scene.traverse(o=>{if(o.isMesh||o.isPoints)meshes.push(o)});
+ loadTo(.6,'準備畫面效果…');if(window.WebGL2RenderingContext&&GLX instanceof WebGL2RenderingContext){const seen=new Set(),L=meshes.filter(o=>!o.isSkinnedMesh&&!seen.has(o.material)&&seen.add(o.material));precompile(L.concat(meshes.filter(o=>o.isSkinnedMesh&&o.renderOrder===4).slice(0,1)));for(const b of WORLD.bakes)precompile(b.s.children,b.s,b.c)}await compiled(.6,.78);
+ loadTo(.78,'鋪上草地和石板…');const st=WORLD.bakes.flatMap(b=>b.steps);for(let i=0;i<st.length;i++){st[i]();GLX.flush();loadTo(.78+.12*(i+1)/st.length);await frame()}
+ loadTo(.9,'最後檢查…');const keep=[],rt=new THREE.WebGLRenderTarget(32,32);scene.traverse(o=>{keep.push([o,o.visible,o.frustumCulled]);if(o!==scene)o.visible=!(o.isMesh||o.isPoints);o.frustumCulled=false});for(let i=0;i<meshes.length;i+=14){const B=meshes.slice(i,i+14);for(const o of B)o.visible=true;renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);for(const o of B)o.visible=false;loadTo(.9+.09*i/meshes.length);await tick()}
+ for(const[o,v,f]of keep){o.visible=v;o.frustumCulled=f}rt.dispose();for(const k in heroMap)heroMap[k].k3.faces(t=>renderer.initTexture(t));for(const n of npcs)n.k3.faces(t=>renderer.initTexture(t))}
+last=performance.now();requestAnimationFrame(loop);
 addEventListener('pagehide',save);
 
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S:snapshot()}));
 function boot(data){const hs=data&&data.S;if(hs&&hs.cls in CLASSES)startGame(hs);else{AU.play('town');showTitle()}}
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
-}
+loadTo(1);await frame();await frame();$('load').classList.add('off');document.documentElement.dataset.ready='1';setTimeout(()=>$('load').remove(),700);
+})().catch(e=>{console.error(e);const t=document.getElementById('ldTxt');if(t)t.textContent='載入時發生錯誤，請重新整理。若一直出現，請換一個瀏覽器試試'});
 </script>
 </body>
 </html>
