@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #labels>div{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
 .plbl{font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 .nlbl{font-size:12px;font-weight:700;color:#ffe9a8;text-shadow:0 1px 2px #000,0 0 3px #000;text-align:center}
+.dlbl{font-size:11px;font-weight:700;color:#fff3d0;background:rgba(20,28,46,.62);border-radius:6px;padding:1px 6px}
 .mlbl{text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
 .mlbl b{display:block;font-weight:700}.mlbl small{color:#ffd23f}
 .mlbl .bar{width:54px;height:6px;margin:2px auto 0;border:1px solid rgba(0,0,0,.5)}
@@ -1712,7 +1713,8 @@ function reward(m){const p=m.g.position,gold=Math.round(rnd(m.d.lv*2,m.d.lv*4)*(
   gainExp(m.d.exp,m.d.name);save()}
 function gainExp(n,from){S.exp+=n;log(`擊敗${from}，獲得 ${n} 經驗`);let up=false;while(S.lv<99&&S.exp>=need(S.lv)){S.exp-=need(S.lv);S.lv++;S.pts+=4;S.skp++;up=true}
   if(up){recalc();S.hp=D.maxhp;S.sp=D.maxsp;levelFx();log(`升級了！現在是 Lv ${S.lv}，獲得素質點與技能點`,'gold');if(S.lv===5)log(`第二個技能「${SKILLS[CLASSES[S.cls].skills[1]].name}」可以學了，打開「技能」吧`,'gold')}}
-function spawnDrop(id,p){const m=K3.bag(ITEMS[id].col);const x=p.x+rnd(-1,1),z=p.z+rnd(-1,1);m.position.set(x,.3,z);scene.add(m);drops.push({id,m,x,z,t:0})}
+function spawnDrop(id,p){const m=K3.bag(ITEMS[id].col);const x=p.x+rnd(-1,1),z=p.z+rnd(-1,1);m.position.set(x,.3,z);scene.add(m);const l=document.createElement('div');l.className='dlbl';l.textContent=ITEMS[id].name;l.style.display='none';labels.appendChild(l);drops.push({id,m,x,z,l,t:0})}
+function dropGone(i){const d=drops[i];scene.remove(d.m);d.l.remove();drops.splice(i,1)}
 function hurtPlayer(raw,m,noFlee){if(S.hp<=0)return;P.lastHit=now;const pp=P.g.position;
   if(!P.target&&!P.dest&&!P.pending&&m&&!m.dead)P.target=m;
   if(!noFlee&&Math.random()<D.flee){fText(pp,'閃避','miss',2.4);return}
@@ -1765,6 +1767,27 @@ const tmp=new THREE.Vector3(),look=new THREE.Vector3(),tv=new THREE.Vector3();
 const camOff={near:new THREE.Vector3(0,12,10),far:new THREE.Vector3(0,19,16)};let zoom='near';
 const camK=()=>camera.aspect<.8?1.45:1;
 function camSnap(){const p=P.g.position,o=camOff[zoom],k=camK();camera.position.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.lookAt(p.x,1,p.z)}
+/* 走路自動繞開障礙物：直線走得通就直走，走不通才在半格大小的格子上找路 */
+const PATH=(()=>{const X0=-43,Z1=64,C=.5,W=173;let H=0,z0=0,G=null,g,from,mark,gen=0,way=null,goal=null,at=-9;
+  const free=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1e-6;for(const c of colliders){const t=clamp(((c.x-a.x)*dx+(c.z-a.z)*dz)/l2,0,1),ex=a.x+dx*t-c.x,ez=a.z+dz*t-c.z,m=c.r+.37;if(ex*ex+ez*ez<m*m)return false}return true};
+  const init=()=>{z0=Math.floor(ZN);H=Math.round((Z1-z0)/C)+1;G=new Uint8Array(W*H);g=new Float64Array(W*H);from=new Int32Array(W*H);mark=new Int32Array(W*H);
+    for(const c of colliders){const m=c.r+.45,i0=Math.max(0,Math.ceil((c.x-m-X0)/C)),i1=Math.min(W-1,Math.floor((c.x+m-X0)/C)),j0=Math.max(0,Math.ceil((c.z-m-z0)/C)),j1=Math.min(H-1,Math.floor((c.z+m-z0)/C));
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(X0+i*C-c.x,z0+j*C-c.z)<m)G[j*W+i]=1}};
+  const pt=k=>({x:X0+(k%W)*C,z:z0+Math.floor(k/W)*C}),cell=p=>clamp(Math.round((p.z-z0)/C),0,H-1)*W+clamp(Math.round((p.x-X0)/C),0,W-1);
+  /* 點到障礙物裡面：換成旁邊離自己最近的空格 */
+  const open=(k,a)=>{if(!G[k])return k;const x=k%W,z=(k/W)|0;for(let r=1;r<12;r++){let b=-1,bd=1e9;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const u=x+i,v=z+j;if(u<0||v<0||u>=W||v>=H||G[v*W+u])continue;const p=pt(v*W+u),d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd){bd=d;b=v*W+u}}if(b>=0)return b}return k};
+  function find(a,b){if(!G)init();gen++;const s=cell(a),e=open(cell(b),a),ex=e%W,ez=(e/W)|0,h=k=>{const x=Math.abs(k%W-ex),z=Math.abs(((k/W)|0)-ez);return Math.max(x,z)+.414*Math.min(x,z)},hp=[],hk=[];
+    const push=(k,f)=>{let i=hp.length;hp.push(f);hk.push(k);while(i){const q=(i-1)>>1;if(hp[q]<=f)break;hp[i]=hp[q];hk[i]=hk[q];i=q}hp[i]=f;hk[i]=k};
+    const pop=()=>{const r=hk[0],f=hp.pop(),k=hk.pop(),n=hp.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&hp[c+1]<hp[c])c++;if(hp[c]>=f)break;hp[i]=hp[c];hk[i]=hk[c];i=c}hp[i]=f;hk[i]=k}return r};
+    g[s]=0;from[s]=-1;mark[s]=gen;push(s,h(s));let best=s,bh=h(s),n=0;
+    while(hp.length&&n++<90000){const k=pop(),kh=h(k);if(kh<bh){bh=kh;best=k}if(k===e)break;const x=k%W,z=(k/W)|0;
+      for(let dz=-1;dz<2;dz++)for(let dx=-1;dx<2;dx++){if(!dx&&!dz)continue;const u=x+dx,v=z+dz;if(u<0||v<0||u>=W||v>=H)continue;const q=v*W+u;if(G[q]||(dx&&dz&&(G[z*W+u]||G[v*W+x])))continue;const c=g[k]+(dx&&dz?1.414:1);if(mark[q]===gen&&g[q]<=c+1e-6)continue;mark[q]=gen;g[q]=c;from[q]=k;push(q,c+h(q))}}
+    const L=[];for(let k=best;k!==-1;k=from[k])L.push(pt(k));L.reverse();if(best===e&&e===cell(b))L.push({x:b.x,z:b.z});
+    const o=[];let c=a,i=0;while(i<L.length){let j=L.length-1;while(j>i&&!free(c,L[j]))j--;o.push(L[j]);c=L[j];i=j+1}return o}
+  /* 回傳這一步該走向哪裡；null 表示已經走到最近的地方 */
+  return{reset(){way=null},step(pos,to){if(free(pos,to)){way=null;return to}
+    if(!way||(Math.hypot(goal.x-to.x,goal.z-to.z)>.6&&now-at>.25)){way=find(pos,to);goal={x:to.x,z:to.z};at=now}
+    while(way.length&&Math.hypot(way[0].x-pos.x,way[0].z-pos.z)<.15)way.shift();return way.length?way[0]:null}}})();
 function collide(pos,r){for(const c of colliders){const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){pos.x=c.x+dx/d*m;pos.z=c.z+dz/d*m}}}
 function updPlayer(dt){const pos=P.g.position;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);P.atkT=Math.max(0,P.atkT-dt);P.potT=Math.max(0,P.potT-dt);
   if(S.hp<=0)return;
@@ -1775,6 +1798,7 @@ function updPlayer(dt){const pos=P.g.position;for(const k in P.cds)P.cds[k]=Math
   else if(P.npcGo){const n=P.npcGo;if(dist(pos,n.g.position)<2.6){P.npcGo=null;openNpc(n)}else moveTo=n.g.position}
   else if(P.dest){if(dist(pos,P.dest)<.2)P.dest=null;else moveTo=P.dest}
   let moving=false;
+  if(moveTo){const w=PATH.step(pos,moveTo);if(!w&&moveTo===P.dest)P.dest=null;moveTo=w||(t||P.npcGo?moveTo:null)}else PATH.reset();
   if(moveTo){const dx=moveTo.x-pos.x,dz=moveTo.z-pos.z,l=Math.hypot(dx,dz);if(l>.05){const st=Math.min(l,D.spd*dt);pos.x+=dx/l*st;pos.z+=dz/l*st;P.g.rotation.y=Math.atan2(dx,dz);moving=true}}
   collide(pos,.4);pos.x=clamp(pos.x,-43,43);{const zn=S.boss?ZN:GATEZ;if(pos.z<zn){pos.z=zn;if(!S.boss&&now-(P.gm||-9)>5&&Math.abs(pos.x-pathX(-74))<8){P.gm=now;log('結界擋住了去路。打倒古樹巨人才能通過。','warn')}}pos.z=Math.min(pos.z,64)}
   if(moving)P.walk+=dt*11;
@@ -1782,7 +1806,7 @@ function updPlayer(dt){const pos=P.g.position;for(const k in P.cds)P.cds[k]=Math
   P.swing=0;P.k3.update(dt,P.spin>0?'spin':moving?'run':'idle',D.spd/6.2,.36);
   P.regT+=dt;if(P.regT>=1){P.regT=0;const town=inTown(pos.x,pos.z),idle=now-P.lastHit>6;
     if(town||idle)S.hp=Math.min(D.maxhp,S.hp+Math.ceil(D.maxhp*(town?.06:.015)+S.stats.vit*.2));S.sp=Math.min(D.maxsp,S.sp+Math.ceil(D.maxsp*(town?.06:.02)+S.stats.int*.15))}
-  for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(Math.hypot(d.x-pos.x,d.z-pos.z)<1.5){addItem(d.id);AU.fx('item');log(`撿到 ${ITEMS[d.id].name}`,'item');scene.remove(d.m);drops.splice(i,1)}}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(Math.hypot(d.x-pos.x,d.z-pos.z)<1.5){addItem(d.id);AU.fx('item');log(`撿到 ${ITEMS[d.id].name}`,'item');dropGone(i)}}
   destRing.visible=!!P.dest;if(P.dest){destRing.position.set(P.dest.x,.08,P.dest.z);destRing.scale.setScalar(.5+Math.sin(now*8)*.08)}
   tgtRing.visible=!!(P.target&&!P.target.dead);if(tgtRing.visible){const q=P.target.g.position;tgtRing.position.set(q.x,.1,q.z);tgtRing.scale.setScalar(P.target.d.r*(P.target.d.boss?1.6:1.2)+.3)}}
 function fade(m,dt){if(m.fade<1){m.fade=Math.min(1,m.fade+dt*1.8);const s=m.d.boss?1.5:1;m.g.scale.set(s*(1+m.fade*.3),s*Math.max(.01,1-m.fade),s*(1+m.fade*.3));if(m.fade>=1)m.g.visible=false}}
@@ -1806,7 +1830,7 @@ function updProj(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i],m=p.m,t
   if(t.dead||l<=st+.2||(p.age=(p.age||0)+dt)>4){scene.remove(m);projs.splice(i,1);if(!t.dead)p.onHit();continue}
   m.position.x+=dx/l*st;m.position.y+=dy/l*st;m.position.z+=dz/l*st;if(p.kind==='arrow')m.lookAt(tmp);if(p.kind==='fire'&&Math.random()<.5)burst(m.position.x,m.position.y,m.position.z,0xffb347,2,.08)}}
 function updFx(dt){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd&&f.upd(f.obj,k);if(f.t>=f.life){scene.remove(f.obj);fxs.splice(i,1)}}
-  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;d.m.rotation.y+=dt*2;d.m.position.y=.12+Math.abs(Math.sin(d.t*3))*.12;if(d.t>90){scene.remove(d.m);drops.splice(i,1)}}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;d.m.rotation.y+=dt*2;d.m.position.y=.12+Math.abs(Math.sin(d.t*3))*.12;if(d.t>90)dropGone(i)}
   for(const n of npcs){n.ph+=dt;n.mark.rotation.y+=dt*2;n.mark.position.y=3.35+Math.sin(n.ph*2)*.1;n.k3.hero.visible=dist(camera.position,n.g.position)<40;if(n.k3.hero.visible)n.k3.update(dt,'idle',1,.36)}}
 const camB=new THREE.Vector3(),camP=new THREE.Vector3();function updCam(dt){const bt=P.target&&!P.target.dead&&P.target.d.boss&&S.hp>0;tmp.set(0,0,0);if(bt)tmp.copy(P.target.g.position).sub(P.g.position).multiplyScalar(.5).setLength(Math.min(5.5,tmp.length()));camB.lerp(tmp,1-Math.pow(.05,dt));const p=camP.copy(P.g.position).add(camB),o=camOff[bt?'far':zoom],k=camK()*(bt?1.12:1);tmp.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.position.lerp(tmp,1-Math.pow(.002,dt));
   if(shake>0){shake-=dt;camera.position.x+=rnd(-.3,.3)*shake*2;camera.position.y+=rnd(-.3,.3)*shake*2}look.set(p.x,1,p.z);camera.lookAt(look)}
@@ -1818,6 +1842,7 @@ function place(el,s,dy=0){if(!s){if(el.style.display!=='none')el.style.display='
 function updLabels(dt){
   if(mode==='game'){const pp=P.g.position;place(P.lbl,P.bubT>0?scr(pp.x,3.1,pp.z):scr(pp.x,0,pp.z),P.bubT>0?0:20);for(const q of NET.peers.values()){const g=q.g.position;place(q.lbl,q.seen&&dist(pp,g)<34?scr(g.x,3.2,g.z):null);q.bar.style.width=q.hp+'%'}
     for(const m of mons){const show=!m.dead&&(m===P.target||m.hp<m.d.hp||m.d.boss)&&dist(pp,m.g.position)<30;if(show){place(m.lbl,scr(m.g.position.x,m.d.h,m.g.position.z));m.bar.style.width=(m.hp/m.d.hp*100)+'%'}else if(m.lbl.style.display!=='none')m.lbl.style.display='none'}}
+  if(mode==='game')for(const d of drops)place(d.l,dist(P.g.position,d.m.position)<13?scr(d.x,.95,d.z):null);
   for(const n of npcs)place(n.lbl,scr(n.g.position.x,3.25,n.g.position.z));
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.y+=dt*1.5;f.el.style.opacity=String(1-Math.max(0,f.t-.5)*2);place(f.el,scr(f.x,f.y,f.z));if(f.t>1){f.el.remove();floats.splice(i,1)}}}
 
@@ -1833,8 +1858,8 @@ function updHud(){H.hName.textContent=S.name;H.hClass.textContent=CLASSES[S.cls]
   const t=P.target;if(t&&!t.dead){H.tbar.hidden=false;H.tName.textContent=`${t.d.name} Lv${t.d.lv}`;H.tHp.style.width=(t.hp/t.d.hp*100)+'%'}else H.tbar.hidden=true;
   CLASSES[S.cls].skills.forEach((id,i)=>{const sk=SKILLS[id],lv=S.skills[id]||0,b=skBtn[i];b.classList.toggle('off',!lv||S.sp<sk.sp+lv-1);
     b.querySelector('em').textContent=lv?`SP ${sk.sp+lv-1}`:`Lv${sk.need||1} 解鎖`;b.querySelector('.cd').style.height=(lv?(P.cds[id]||0)/sk.cd*100:0)+'%'});
-  H.hpCnt.textContent=count('potion')+count('hipotion');H.spCnt.textContent=count('bluepot');
-  $('hpBtn').classList.toggle('off',!(count('potion')+count('hipotion')));$('spBtn').classList.toggle('off',!count('bluepot'))}
+  const hpN=count('potion')+count('hipotion')+count('xpotion');H.hpCnt.textContent=hpN;H.spCnt.textContent=count('bluepot');
+  $('hpBtn').classList.toggle('off',!hpN);$('spBtn').classList.toggle('off',!count('bluepot'))}
 const mini=$('mini'),mg=mini.getContext('2d');let miniBase=null;
 function drawMini(){if(!miniBase){miniBase=document.createElement('canvas');miniBase.width=90;miniBase.height=D_;miniBase.getContext('2d').drawImage(groundCanvas,0,0,90,D_)}
   const p=P.g.position,oz=clamp(Math.round(p.z-68),Z0,-70);mg.drawImage(miniBase,0,Z0-oz);const dot=(x,z,r,c,st)=>{mg.beginPath();mg.arc(x+45,z-oz,r,0,PI*2);mg.fillStyle=c;mg.fill();if(st){mg.lineWidth=1.2;mg.strokeStyle=st;mg.stroke()}};
@@ -1947,7 +1972,7 @@ function startGame(s){
   P.lbl=document.createElement('div');P.lbl.className='plbl';P.lbl.innerHTML='<span class="bub" style="display:none"></span><b></b>';P.lbl.querySelector('b').textContent=S.name;P.bub=P.lbl.querySelector('.bub');labels.appendChild(P.lbl);
   setupSkillBtns();mode='game';$('title').hidden=true;$('hud').hidden=false;camSnap();curZone='';mapT=9;{const z=zoneAt(P.g.position.x,P.g.position.z);K3.FOGC.value.setHex(FOGS[z]||0x9fd3f2)}
   log(`歡迎來到星屑大陸，${S.name}！`,'gold');if(S.lv<3)log('點地面移動、點怪物攻擊。走出北邊村門就是練功區。');save();NET.ui();if(NET.inv.room)NET.render()}
-function toTitle(){NET.leave();for(const o of document.querySelectorAll('.ov'))o.hidden=true;$('dead').hidden=true;scene.remove(P.g);dropActor(P.k3);P.lbl.remove();drops.forEach(d=>scene.remove(d.m));drops.length=0;projs.forEach(p=>scene.remove(p.m));projs.length=0;fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;P.target=null;mons.forEach(placeMon);for(const m of mons){m.lbl.style.display='none';m.B.hero.visible=false}
+function toTitle(){NET.leave();for(const o of document.querySelectorAll('.ov'))o.hidden=true;$('dead').hidden=true;scene.remove(P.g);dropActor(P.k3);P.lbl.remove();while(drops.length)dropGone(0);projs.forEach(p=>scene.remove(p.m));projs.length=0;fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;P.target=null;mons.forEach(placeMon);for(const m of mons){m.lbl.style.display='none';m.B.hero.visible=false}
   S=null;P=null;mode='title';heroes.visible=true;destRing.visible=tgtRing.visible=false;$('hud').hidden=true;K3.FOGC.value.copy(SKY);AU.play('town');showTitle()}
 function showTitle(){const L=store.all().filter(x=>x.s).sort((a,b)=>(+b.s.t||0)-(+a.s.t||0)),last=L[0];$('title').hidden=false;
   $('cards').innerHTML=Object.keys(CLASSES).map(k=>{const c=CLASSES[k],ic={sword:'<path d="M35 5h8v8L24 32l-8-8z" fill="#dfe6ee"/><path d="M12 27l9 9-3 3-9-9z" fill="#d9a520"/><path d="M9 35l4 4-6 6-4-4z" fill="#8a6a42"/>',mage:'<rect x="22" y="15" width="4" height="30" rx="2" fill="#a0703a"/><circle cx="24" cy="11" r="8" fill="#b08cff"/><circle cx="21" cy="8" r="2.5" fill="#fff" opacity=".7"/>',archer:'<path d="M15 5Q42 24 15 43" stroke="#c99a5a" stroke-width="4" fill="none"/><path d="M15 5V43" stroke="#eee" stroke-width="1.5"/><path d="M8 24H40M34 19l6 5-6 5" stroke="#ddd" stroke-width="2.5" fill="none"/>'}[k];
