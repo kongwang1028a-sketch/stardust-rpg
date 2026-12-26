@@ -190,6 +190,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 12px 18px;background:linear-gradient(to bottom,rgba(10,25,50,0) 0%,rgba(10,25,50,0) 30%,rgba(10,25,50,.82) 62%,rgba(10,25,50,.95) 100%);color:#fff;overflow-y:auto}
+#tSnd{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:grid;justify-items:end;gap:8px;z-index:2}#tVolBtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(19,42,79,.82);color:#fff;font-weight:700;font-size:14px}#tVol{width:min(290px,calc(100vw - 24px));padding:6px 14px;border-radius:14px;background:rgba(19,42,79,.92)}#tVol .rng output{color:var(--gold)}#tVol .rng input{accent-color:var(--gold)}
 #title .tt{width:min(560px,100%);text-align:center}
 #title h1{margin:0;font-size:clamp(40px,11vw,60px);line-height:1.05;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 4px 0 #2b5ca8,0 8px 24px rgba(0,0,0,.5)}
 #title .sub{margin:6px 0 14px;font-size:14px;opacity:.85}
@@ -211,6 +212,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #title .help{margin:12px 0 0;font-size:12px;opacity:.7}
 </style>
 <div id="title">
+  <div id="tSnd"><button id="tVolBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>聲音</button><div id="tVol" hidden></div></div>
   <div class="tt">
     <h1>星屑大陸</h1>
     <p class="sub">網頁 3D RPG・單人冒險，也能和朋友連線</p>
@@ -253,7 +255,7 @@ const SKILLS={
   thunder:{name:'雷暴',sp:22,cd:6,type:'area',range:9,radius:4.5,mult:2.2,per:.35,magic:1,need:5,desc:'召喚落雷轟擊一整片區域'},
   double:{name:'二連矢',sp:9,cd:1.2,type:'target',range:10,mult:1.5,per:.25,desc:'連續射出兩支箭'},
   rain:{name:'箭雨',sp:18,cd:5,type:'area',range:10,radius:4,mult:1.6,per:.3,need:5,desc:'箭矢如雨落在一片區域'},
-  stab:{name:'影襲',sp:8,cd:1.3,type:'target',range:6,mult:2.4,per:.4,desc:'瞬間衝到目標身邊刺擊'},
+  stab:{name:'影襲',sp:8,cd:1.3,type:'target',range:6,mult:2.4,per:.4,desc:'快速滑到目標身邊刺擊'},
   fan:{name:'飛刀亂舞',sp:14,cd:4.5,type:'self',radius:4.5,mult:1.7,per:.3,need:5,desc:'向四面八方射出飛刀'},
   holy:{name:'聖光彈',sp:9,cd:1.3,type:'target',range:9,mult:2.7,per:.45,magic:1,desc:'用聖光攻擊一個敵人'},
   healing:{name:'治癒術',sp:14,cd:3,type:'heal',party:1,need:2,v:lv=>Math.round(D.matk*(1.1+.22*lv)+30),desc:'替自己和身邊的隊友補血'},
@@ -2081,20 +2083,22 @@ function pillar(x,z,col,r=1,h=5,life=.7){const m=new THREE.Mesh(PILG,new THREE.M
 function healParty(v){S.hp=Math.min(D.maxhp,S.hp+v);const p=P.g.position;fText(p,'+'+v,'heal',2.8);pillar(p.x,p.z,0x9dffb0,1);AU.fx('heal')}
 /* 只有畫面效果，自己和隊友放招都用這個 */
 function jobFx(id,from,c,r){const f=from;if(id==='fan'){ringFx(f.x,f.z,r,0xd8c8ff,.4);for(let i=0;i<10;i++){const a=i/10*PI*2,m=mesh(geo.arrow,0xdfe4ee);m.rotation.y=-a+PI/2;fx(m,.32,(o,k)=>o.position.set(f.x+Math.cos(a)*r*k,1,f.z+Math.sin(a)*r*k))}}
-  else if(id==='quake'){ringFx(f.x,f.z,r,0xffb347,.5);ringFx(f.x,f.z,r*.6,0xfff0c0,.35);burst(f.x,.3,f.z,0xa8855a,14,.2);shake=Math.max(shake,.2)}
+  else if(id==='quake'){ringFx(f.x,f.z,r,0xffb347,.5);ringFx(f.x,f.z,r*.6,0xfff0c0,.35);burst(f.x,.3,f.z,0xa8855a,14,.2)}
   else if(id==='holyblade'&&c){pillar(c.x,c.z,0xffe9a0,1.6,7);ringFx(c.x,c.z,r,0xffd76a,.5)}
   else if(id==='judge'&&c){ringFx(c.x,c.z,r,0xfff0b0,.7);for(let i=0;i<6;i++)setTimeout(()=>S&&pillar(c.x+rnd(-r,r)*.6,c.z+rnd(-r,r)*.6,0xfff3c0,.7,8,.5),i*70)}
-  else if(id==='meteor'&&c){const b=mesh(geo.spark,0xff7a2f,true);b.scale.setScalar(1.1);fx(b,.55,(o,q)=>o.position.set(c.x+(1-q)*5,.6+(1-q)*14,c.z-(1-q)*5));setTimeout(()=>{if(!S)return;ringFx(c.x,c.z,r+1,0xff9a3c,.55);burst(c.x,.8,c.z,0xff7a2f,22,.28);shake=.35;AU.fx('boom')},540)}
+  else if(id==='meteor'&&c){const b=mesh(geo.spark,0xff7a2f,true);b.scale.setScalar(1.1);fx(b,.55,(o,q)=>o.position.set(c.x+(1-q)*5,.6+(1-q)*14,c.z-(1-q)*5));setTimeout(()=>{if(!S)return;ringFx(c.x,c.z,r+1,0xff9a3c,.55);burst(c.x,.8,c.z,0xff7a2f,22,.28);AU.fx('boom')},540)}
   else if(id==='nova'){ringFx(f.x,f.z,r,0xbfeaff,.6);ringFx(f.x,f.z,r*.7,0xffffff,.45);burst(f.x,.8,f.z,0xbfeaff,20,.18)}
   else if(id==='snipe'&&c){burst(c.x,1.2,c.z,0x9dffb0,16,.18);ringFx(c.x,c.z,1.8,0x9dffb0,.35)}
   else if(id==='shadow'&&c)for(let i=0;i<5;i++)setTimeout(()=>S&&burst(c.x+rnd(-.5,.5),rnd(.6,1.6),c.z+rnd(-.5,.5),0xb06aff,5,.13),i*80);
   else if(id==='dragon'&&c){pillar(c.x,c.z,0xff8a3a,1.2,8);ringFx(c.x,c.z,2.6,0xffb347,.5);burst(c.x,1.2,c.z,0xffd23f,16,.2)}
   else if((id==='combo'||id==='stab')&&c)burst(c.x,1,c.z,id==='combo'?0xffc46a:0xd8c8ff,8,.13);
   else if(id==='holy'&&c){burst(c.x,1,c.z,0xfff0b0,10,.16);ringFx(c.x,c.z,1.3,0xffe9a0,.35)}}
+/* 影襲：0.2 秒左右滑到目標身邊，到了才出刀 */
+function dashStep(dt){const h=P.dash,p=P.g.position;h.t+=dt;const k=Math.min(1,h.t/h.len),e=k*k*(3-2*k);p.x=h.x+(h.tx-h.x)*e;p.z=h.z+(h.tz-h.z)*e;P.k3.update(dt,'run',2.2,.36);if((h.n-=dt)<=0&&k<1){h.n=.045;burst(p.x,.8,p.z,0x8f7fc0,2,.13)}if(k>=1){P.dash=null;collide(p,.4);h.hit()}}
 /* 出招：回傳 true 表示已處理 */
 function jobSkill(id,t,sk,mult){const pp=P.g.position,phys=(m,k,o={})=>!m.dead&&dealDamage(m,D.atk*k,{skill:1,...o}),mag=(m,k)=>!m.dead&&dealDamage(m,D.matk*k,{magic:1}),later=(ms,f)=>setTimeout(()=>{if(S&&S.hp>0)f()},ms);
   switch(id){
-  case'stab':{const q=t.g.position,l=dist(pp,q),k=Math.max(0,l-t.d.r-1.1)/Math.max(.01,l);burst(pp.x,.8,pp.z,0x6a5f8a,6,.14);pp.x+=(q.x-pp.x)*k;pp.z+=(q.z-pp.z)*k;collide(pp,.4);jobFx(id,pp,q);phys(t,mult);return true}
+  case'stab':{const q=t.g.position,l=dist(pp,q),k=Math.max(0,l-t.d.r-1.1)/Math.max(.01,l),go=l*k,hit=()=>{if(!S||S.hp<=0)return;P.k3.swing();if(!t.dead){face(t.g.position);jobFx(id,pp,t.g.position);phys(t,mult)}};if(go<.4)hit();else P.dash={x:pp.x,z:pp.z,tx:pp.x+(q.x-pp.x)*k,tz:pp.z+(q.z-pp.z)*k,t:0,n:0,len:clamp(go/26,.13,.26),hit};return true}
   case'fan':case'quake':jobFx(id,pp,null,sk.radius);monsIn(pp,sk.radius).forEach(m=>phys(m,mult));return true;
   case'combo':for(let i=0;i<3;i++)later(i*130,()=>{if(!t.dead){if(i)P.k3.swing();jobFx(id,pp,t.g.position);phys(t,mult/3)}});return true;
   case'dragon':jobFx(id,pp,t.g.position);phys(t,mult);return true;
@@ -2135,7 +2139,7 @@ function hurtPlayer(raw,m,noFlee){if(S.hp<=0)return;P.lastHit=now;P.sit=false;co
 function die(){AU.fx('die');P.target=null;P.dest=null;P.pending=null;const lose=Math.floor(need(S.lv)*.05);S.exp=Math.max(0,S.exp-lose);P.g.rotation.set(-PI/2,2.0,0);P.g.position.y=.3;P.b.visible=false;
   $('deadTxt').textContent=lose?`損失了 ${lose} 點經驗值`:'還好沒有損失經驗值';$('dead').hidden=false;log('你倒下了……','warn')}
 function revive(){S.hp=Math.round(D.maxhp*.5);S.sp=Math.round(D.maxsp*.5);P.g.rotation.set(0,0,0);P.b.visible=true;P.g.position.set(0,0,43);$('dead').hidden=true;camSnap();save()}
-function warp(x,z,msg){P.target=P.dest=P.pending=P.npcGo=null;const p=P.g.position;burst(p.x,1,p.z,0x9fd8ff,14,.14);p.set(x,0,z);camSnap();burst(x,1,z,0x9fd8ff,18,.16);AU.fx('warp');if(msg)log(msg,'item');save()}
+function warp(x,z,msg){P.dash=null;P.target=P.dest=P.pending=P.npcGo=null;const p=P.g.position;burst(p.x,1,p.z,0x9fd8ff,14,.14);p.set(x,0,z);camSnap();burst(x,1,z,0x9fd8ff,18,.16);AU.fx('warp');if(msg)log(msg,'item');save()}
 /* 首領大招：砸地，巨龍另有火雨 */
 function bossSlam(m){const c=m.g.position,L=NET.foes().filter(f=>f.ok&&Math.hypot(f.p.x-c.x,f.p.z-c.z)<18);let k='slam',pts=[[c.x,c.z,m.id==='dragon'?6:5]];
   if(m.id==='dragon'&&(m.alt=!m.alt)){k='fire';pts=[];for(const f of L)pts.push([f.p.x,f.p.z,2.6]);while(pts.length<7){const a=rnd(0,PI*2),r=rnd(4,11);pts.push([c.x+Math.cos(a)*r,c.z+Math.sin(a)*r,2.6])}}
@@ -2159,7 +2163,7 @@ function useSkill(i){if(!S||S.hp<=0)return;const id=CLASSES[S.cls].skills[i],lv=
   const t=P.target&&!P.target.dead?P.target:nearestMon(14);if(!t){log('附近沒有目標','warn');return}
   P.target=t;P.pending=id;P.dest=null}
 function doSkill(id,t){const sk=SKILLS[id],lv=S.skills[id],mult=(sk.mult||0)+(lv-1)*(sk.per||0),cost=sk.sp+lv-1;if(S.sp<cost){log('SP 不足','warn');return}
-  S.sp-=cost;P.cds[id]=sk.cd;P.sit=false;P.k3.swing();NET.send({t:'a',i:t?NET.idx(t):-1,sk:id,k:{fireball:'fire',double:'arrow',snipe:'arrow',holy:'holy'}[id]||0,v:sk.v?sk.v(lv):0});AU.fx({bash:'swing',whirl:'whirl',thunder:'thunder',rain:'rain',stab:'swing',combo:'swing',shadow:'whirl',dragon:'crit',fan:'whirl',quake:'boom',holyblade:'crit',judge:'thunder',nova:'warp',healing:'heal'}[id]||(sk.type==='buff'?'join':''));const pp=P.g.position;fText(pp,sk.name+'！','skill',2.9);
+  S.sp-=cost;P.cds[id]=sk.cd;P.sit=false;if(id!=='stab')P.k3.swing();NET.send({t:'a',i:t?NET.idx(t):-1,sk:id,k:{fireball:'fire',double:'arrow',snipe:'arrow',holy:'holy'}[id]||0,v:sk.v?sk.v(lv):0});AU.fx({bash:'swing',whirl:'whirl',thunder:'thunder',rain:'rain',stab:'swing',combo:'swing',shadow:'whirl',dragon:'crit',fan:'whirl',quake:'boom',holyblade:'crit',judge:'thunder',nova:'warp',healing:'heal'}[id]||(sk.type==='buff'?'join':''));const pp=P.g.position;fText(pp,sk.name+'！','skill',2.9);
   if(jobSkill(id,t,sk,mult)){}
   else if(id==='bash'){dealDamage(t,D.atk*mult,{skill:1});const p=t.g.position;burst(p.x,t.d.h*.5,p.z,0xffd23f,12,.14)}
   else if(id==='whirl'){P.spin=.4;ringFx(pp.x,pp.z,sk.radius,0xbfe3ff,.45);monsIn(pp,sk.radius).forEach(m=>dealDamage(m,D.atk*mult,{skill:1}))}
@@ -2181,7 +2185,7 @@ function unequip(slot){if(slot==='weapon'){log('武器不能卸下','warn');retu
 const tmp=new THREE.Vector3(),look=new THREE.Vector3(),tv=new THREE.Vector3();
 const camOff={near:new THREE.Vector3(0,12,10),far:new THREE.Vector3(0,19,16)};let zoom='near';
 const camK=()=>camera.aspect<.8?1.45:1;
-function camSnap(){const p=P.g.position,o=camOff[zoom],k=camK();camera.position.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.lookAt(p.x,1,p.z)}
+function camSnap(){camF.copy(P.g.position);camV.set(0,0,0);camB.set(0,0,0);bossT=0;camO.copy(camOff[zoom]).multiplyScalar(camK());camPut()}
 /* 走路自動繞開障礙物：直線走得通就直走，走不通才在半格大小的格子上找路 */
 const PATH=(()=>{const X0=-43,Z1=64,C=.5,W=173;let H=0,z0=0,G=null,g,from,mark,gen=0,way=null,goal=null,at=-9;
   const free=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1e-6;for(const c of colliders){const t=clamp(((c.x-a.x)*dx+(c.z-a.z)*dz)/l2,0,1),ex=a.x+dx*t-c.x,ez=a.z+dz*t-c.z,m=c.r+.37;if(ex*ex+ez*ez<m*m)return false}return true};
@@ -2205,7 +2209,7 @@ const PATH=(()=>{const X0=-43,Z1=64,C=.5,W=173;let H=0,z0=0,G=null,g,from,mark,g
     while(way.length&&Math.hypot(way[0].x-pos.x,way[0].z-pos.z)<.15)way.shift();return way.length?way[0]:null}}})();
 function collide(pos,r){for(const c of colliders){const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){pos.x=c.x+dx/d*m;pos.z=c.z+dz/d*m}}}
 function updPlayer(dt){const pos=P.g.position;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);P.atkT=Math.max(0,P.atkT-dt);P.potT=Math.max(0,P.potT-dt);
-  if(S.hp<=0)return;BOT.tick(dt);
+  if(S.hp<=0){P.dash=null;return}if(P.dash){dashStep(dt);return}BOT.tick(dt);
   if(P.target&&P.target.dead){P.target=null;P.pending=null}
   const t=P.target;let moveTo=null;
   if(P.pending&&t){const sk=SKILLS[P.pending];if(dist(pos,t.g.position)-t.d.r<=sk.range){face(t.g.position);doSkill(P.pending,t);P.pending=null}else moveTo=t.g.position}
@@ -2249,8 +2253,17 @@ const freeObj=o=>o.traverse(c=>{if(!c.isMesh)return;if(!Object.values(geo).inclu
 function updFx(dt){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd&&f.upd(f.obj,k);if(f.t>=f.life){scene.remove(f.obj);freeObj(f.obj);fxs.splice(i,1)}}
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;d.m.rotation.y+=dt*2;d.m.position.y=.12+Math.abs(Math.sin(d.t*3))*.12;if(d.t>90)dropGone(i)}
   for(const n of npcs){n.ph+=dt;n.mark.rotation.y+=dt*2;n.mark.position.y=3.35+Math.sin(n.ph*2)*.1;n.k3.hero.visible=dist(camera.position,n.g.position)<40&&WORLD.seen(n.g.position,1.4,2.2);if(n.k3.hero.visible)n.k3.update(dt,'idle',1,.36)}}
-const camB=new THREE.Vector3(),camP=new THREE.Vector3();function updCam(dt){const bt=P.target&&!P.target.dead&&P.target.d.boss&&S.hp>0;tmp.set(0,0,0);if(bt)tmp.copy(P.target.g.position).sub(P.g.position).multiplyScalar(.5).setLength(Math.min(5.5,tmp.length()));camB.lerp(tmp,1-Math.pow(.05,dt));const p=camP.copy(P.g.position).add(camB),o=camOff[bt?'far':zoom],k=camK()*(bt?1.12:1);tmp.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.position.lerp(tmp,1-Math.pow(.002,dt));
-  if(shake>0){shake-=dt;camera.position.x+=rnd(-.3,.3)*shake*2;camera.position.y+=rnd(-.3,.3)*shake*2}look.set(p.x,1,p.z);camera.lookAt(look)}
+/* 鏡頭：角度固定、只平移。跟的是一個平滑移動的焦點，不是直接盯著角色，角色再快也不會甩視角 */
+const camB=new THREE.Vector3(),camF=new THREE.Vector3(),camV=new THREE.Vector3(),camO=new THREE.Vector3(),camG=new THREE.Vector3();let bossT=0;
+/* 平滑追趕（有緩起緩停與最高速度） */
+function damp(c,g,v,st,mx,dt){const w=2/st,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),cap=mx*st;for(const k of['x','z']){const d=clamp(c[k]-g[k],-cap,cap),q=(v[k]+w*d)*dt;v[k]=(v[k]-w*q)*e;c[k]=c[k]-d+(d+q)*e}}
+function camPut(){camera.position.set(camF.x+camO.x,camO.y,camF.z+camO.z);look.set(camF.x,1,camF.z);camera.lookAt(look)}
+function updCam(dt){const T=P.target,bt=T&&!T.dead&&T.d.boss&&S.hp>0;bossT=bt?1.5:Math.max(0,bossT-dt);const far=bossT>0;
+  tmp.set(0,0,0);if(bt)tmp.copy(T.g.position).sub(P.g.position).multiplyScalar(.5).clampLength(0,5.5);else if(far)tmp.copy(camB);camB.lerp(tmp,1-Math.pow(.2,dt));
+  /* 角色在小範圍內移動時鏡頭不動，換目標、走位才不會一直晃 */
+  camG.copy(P.g.position).add(camB);const dx=camG.x-camF.x,dz=camG.z-camF.z,l=Math.hypot(dx,dz),dead=.55;if(l>dead){camG.x-=dx/l*dead;camG.z-=dz/l*dead}else camG.copy(camF);
+  damp(camF,camG,camV,.26,14,dt);const o=camOff[far?'far':zoom],k=camK()*(far?1.12:1);tmp.copy(o).multiplyScalar(k);camO.lerp(tmp,1-Math.pow(.06,dt));camPut();
+  if(shake>0){shake-=dt;if(shOn){const a=Math.min(.35,shake)*.55;camera.position.x+=Math.sin(now*47)*a;camera.position.y+=Math.sin(now*39+1)*a}}}
 let tAng=0;
 function titleCam(dt){tAng+=dt;const a=Math.sin(tAng*.18)*.5,d=clamp(2.9/(.364*camera.aspect),13,17);camera.position.set(Math.sin(a)*d,3.2,34-Math.cos(a)*d);camera.lookAt(0,-.2-d*.07,34);
   for(const k in heroMap){const h=heroMap[k],on=k===sel;h.g.rotation.y=PI+(on?Math.sin(tAng*2)*.25:0);if(h.k3.hero.parent!==h.g)h.g.add(h.k3.hero);h.k3.update(dt,on?'win':'idle')}for(const n of npcs)n.k3.update(dt,'idle')}
@@ -2303,7 +2316,8 @@ function renderSheet(){document.querySelectorAll('#tabs button').forEach(b=>b.cl
       return`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>×${n}</em></b><small>${it.desc}</small></div><div class="acts">${act}</div></div>`}).join(''):'<p class="empty">背包是空的</p>';
     el.innerHTML=`<div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣</div><h3>裝備</h3>${eqRows}<h3>道具</h3>${inv}`}}
 const sldr=(k,t)=>`<label class="rng"><span>${t}</span><input type="range" min="0" max="100" step="5" value="${Math.round(AU.get(k)*100)}" data-vol="${k}"><output>${Math.round(AU.get(k)*100)}</output></label>`;
-const qBoot=qSet,setHtml=()=>`<h3>聲音</h3>${sldr('m','音樂')}${sldr('s','音效')}<h3>畫質</h3><div class="chips">${[['auto','自動'],['low','省電'],['mid','標準'],['high','精細']].map(([k,t])=>`<button class="chip${qSet===k?' on':''}" data-ql="${k}">${t}</button>`).join('')}</div><p class="empty">現在用的是「${{low:'省電',mid:'標準',high:'精細'}[QUAL]}」。手機自動用省電，比較不燙也比較穩。${qSet!==qBoot?'<b>新設定會在重新整理後生效。</b>':''}</p><h3>存檔</h3><p class="empty">目前在第 ${slot+1} 個存檔欄，遊戲會自動存檔。存檔只留在這個瀏覽器裡，換手機或換網址前先匯出。</p><div class="row2"><button class="btn primary" data-act="export">匯出這個角色</button><button class="btn" data-act="title">存檔並回到標題</button></div><h3>鍵盤操作</h3><p class="empty">1～4 技能・Q 喝 HP・W 喝 SP・A 自動打怪・X 坐下・Z 切換視角・S 狀態・K 技能・I 背包・J 任務・Enter 聊天</p>`;
+let shOn=1;try{shOn=localStorage.getItem('stardust-rpg-shake')==='0'?0:1}catch(e){}
+const qBoot=qSet,setHtml=()=>`<h3>聲音</h3>${sldr('m','音樂')}${sldr('s','音效')}<h3>畫質</h3><div class="chips">${[['auto','自動'],['low','省電'],['mid','標準'],['high','精細']].map(([k,t])=>`<button class="chip${qSet===k?' on':''}" data-ql="${k}">${t}</button>`).join('')}</div><p class="empty">現在用的是「${{low:'省電',mid:'標準',high:'精細'}[QUAL]}」。手機自動用省電，比較不燙也比較穩。${qSet!==qBoot?'<b>新設定會在重新整理後生效。</b>':''}</p><h3>畫面震動</h3><div class="chips">${[[1,'開'],[0,'關']].map(([k,t])=>`<button class="chip${shOn===k?' on':''}" data-shk="${k}">${t}</button>`).join('')}</div><p class="empty">只有首領砸地時會震。容易頭暈可以關掉。</p><h3>存檔</h3><p class="empty">目前在第 ${slot+1} 個存檔欄，遊戲會自動存檔。存檔只留在這個瀏覽器裡，換手機或換網址前先匯出。</p><div class="row2"><button class="btn primary" data-act="export">匯出這個角色</button><button class="btn" data-act="title">存檔並回到標題</button></div><h3>鍵盤操作</h3><p class="empty">1～4 技能・Q 喝 HP・W 喝 SP・A 自動打怪・X 坐下・Z 切換視角・S 狀態・K 技能・I 背包・J 任務・Enter 聊天</p>`;
 function openNpc(n){AU.fx('ui');dlgKind='npc';P.dest=null;P.sit=false;tk2={npc:n.kind};face(n.g.position);if(n.kind==='heal')renderHeal();else if(n.kind==='smith'){refMsg='';renderSmith()}else if(STOCK[n.kind]){shopNpc=n;shopTab='buy';renderShop()}else{dlgKind='talk';renderTalk()}$('dlg').hidden=false;$('dlgBody').scrollTop=0}
 let shopNpc=null;
 function renderHeal(){$('dlgTitle').textContent='治療師 莉娜';$('dlgBody').innerHTML=`<p class="say">「旅途辛苦了，${esc(S.name)}！讓我幫你恢復體力，順便把冒險紀錄記下來吧。」</p>
@@ -2340,6 +2354,7 @@ addEventListener('keydown',e=>{if(mode!=='game'||/INPUT|TEXTAREA/.test(e.target.
   else if(k==='escape')document.querySelectorAll('.ov').forEach(o=>o.hidden=true);else if(k==='s')openSheet('stat');else if(k==='k')openSheet('skill');else if(k==='i')openSheet('bag');else if(k==='j')openSheet('quest');else if(k==='a')BOT.quick();else if(k==='x')toggleSit()});
 $('sheetBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.st){const n=Math.min(+d.n,S.pts,99-S.stats[d.st]);S.stats[d.st]+=n;S.pts-=n;recalc()}
+  else if(d.shk){shOn=+d.shk;try{localStorage.setItem('stardust-rpg-shake',shOn)}catch(x){}}
   else if(d.ql){qSet=d.ql;try{localStorage.setItem(QKEY,qSet)}catch(x){}}
   else if(d.go){const n=npcs.find(e=>e.kind===d.go);BOT.stop();$('sheet').hidden=true;P.target=P.pending=P.dest=null;P.npcGo=n;log(`正在走去找${NPCN[d.go]}`);return}
   else if(d.hunt){BOT.start(d.hunt);return}
@@ -2363,7 +2378,8 @@ $('dlgBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(d.sell){const n=+d.n;if(removeItem(d.sell,n)){const g=sellPrice(d.sell)*n;S.gold+=g;AU.fx('coin');log(`賣出 ${ITEMS[d.sell].name} ×${n}，得到 ${g} 金`,'gold')}}
   renderShop();save()});
 $('reviveBtn').onclick=revive;
-$('sheetBody').addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;AU.set(k,e.target.value/100);e.target.nextElementSibling.value=e.target.value;if(k==='s')AU.fx('ui')});
+const volIn=e=>{const k=e.target.dataset.vol;if(!k)return;AU.set(k,e.target.value/100);e.target.nextElementSibling.value=e.target.value;if(k==='s')AU.fx('ui')};$('sheetBody').addEventListener('input',volIn);
+$('tVol').addEventListener('input',volIn);$('tVolBtn').onclick=()=>{const v=$('tVol');if(v.hidden)v.innerHTML=sldr('m','音樂')+sldr('s','音效');v.hidden=!v.hidden;$('tVolBtn').setAttribute('aria-expanded',!v.hidden)};
 $('autoBtn').onclick=()=>BOT.toggle();$('sitBtn').onclick=toggleSit;$('qtrk').onclick=()=>openSheet('quest');$('netBtn').onclick=()=>NET.render();$('setBtn').onclick=()=>openSheet('set');$('slotBtn').onclick=()=>openSlots();
 $('chatBtn').onclick=()=>{const b=$('chatBox');b.hidden=!b.hidden;if(!b.hidden)$('chatIn').focus()};
 $('chatBox').addEventListener('submit',e=>{e.preventDefault();NET.chat($('chatIn').value);$('chatIn').value='';$('chatIn').blur();$('chatBox').hidden=true});
