@@ -150,4 +150,4 @@ h=rep(h,"rgba(244,140,115,.16)","rgba(244,130,120,'+(F0.blush||.16)+')")
 h=rep(h,"  // 鼻子\n","  if(F0.girl&&kind!=='blink'&&kind!=='hurt')for(const s of[-1,1]){g.strokeStyle='#3a221c';g.lineWidth=11;P([[.6*s,5.2],[.66*s,5.23,.7*s,5.27,.715*s,5.32]]);g.stroke();g.lineWidth=9;P([[.6*s,5.13],[.66*s,5.14,.7*s,5.16,.73*s,5.2]]);g.stroke()}\n  if(F0.old){g.strokeStyle='rgba(150,90,65,.45)';g.lineWidth=6;for(const s of[-1,1]){P([[.6*s,4.95],[.66*s,4.93,.7*s,4.9,.72*s,4.87]]);g.stroke();P([[.24*s,4.7],[.28*s,4.62,.3*s,4.56,.29*s,4.5]]);g.stroke()}P([[-.25,5.66],[-.1,5.69,.1,5.69,.25,5.66]]);g.stroke()}\n  // 鼻子\n")
 h=rep(h,"const FACE={};for(const k of ['open','smile','blink','shout','hurt'])FACE[k]=faceTex(k);","const FACES={},FACE=k=>FACES[k]||(FACES[k]=faceTex(k));")
 open('human_base.js','w').write(h)
-open('st_pose.js','w').write(open('stage.js').read().split("/* ===== 舞台 ===== */")[0])
+# st_pose.js 直接維護，不再由 stage.js 產生

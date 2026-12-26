@@ -47,6 +47,11 @@ if(C.wep==='bow'){
 }
 if(is.heal){add2('idle',t=>({R:[-.2,3.72+.02*S(t*2.1),.92],L:[.2,3.76+.02*S(t*2.1),.95],head:[-.02,S(t*.7)*.12,S(t*.5)*.04]}));ANIM.idle.face=t=>S(t*.5)>.2?'smile':'open'}
 if(is.shop){add2('idle',t=>{const w=ss(.55,.75,S(t*.6));return{L:[1.05,3.5,.25],pL:[1,.1,-.5],R:w>.02?[lerp(-1.05,-1.3,w)+.12*S(t*9)*w,lerp(3.5,5.3,w),lerp(.25,.5,w)]:[-1.05,3.5,.25],pR:[-1,-.1,-.5],head:[-.02,S(t*.7)*.1,w*.08]}});ANIM.idle.face=t=>S(t*.6)>.6?'smile':'open'}
+if(C.smith)add2('idle',t=>{const c=(t%3.2)/3.2,u=c<.55?Math.abs(S(c/.55*PI*3)):0;return{uaR:[-.5-1.0*u,0,-.35-.25*u],laR:[-.6-.35*u,0,0],haR:[.45-.2*u,0,0],uaL:[-.45,0,.16],laL:[-.8,0,0],chest:[.14-.1*u,.12*u,0],head:[.1,0,0]}});
+if(C.guard)add2('idle',t=>({head:[-.02,S(t*.5)*.28,0]}));
+if(C.kid)add2('idle',t=>({chest:[.02,S(t*1.6)*.14,0],head:[-.06,S(t*1.6+.6)*.12,S(t*.8)*.1],bob:Math.max(0,S(t*3.2))*.05}));
+/* 坐下休息：腿往前彎、手放膝上 */
+ANIM.sit={f:t=>{const b=S(t*1.7);return{seat:1,chest:[.12+b*.02,0,0],hips:[-.06,0,0],head:[.04-b*.015,S(t*.5)*.1,0],thL:[-1.3,.22,.12],thR:[-1.3,-.22,-.12],shL:[2.82,0,0],shR:[2.82,0,0],ftL:[.75,0,0],ftR:[.75,0,0],uaL:[-.42,0,.2],laL:[-.75,0,-.25],uaR:[-.42,0,-.3],laR:[-.55,0,.1],haR:[-.55,0,0],...(C.wep==='staff'?{R:[-1.25,2.35,1.05],aim:[-.12,1,.05]}:C.wep==='bow'?{R:[-1.25,2.15,1.0],aim:[-.1,1,.25]}:{})}},face:t=>S(t*.5)>.1?'blink':'smile'};
 /* ===== 角色介面（展示頁與遊戲共用） ===== */
 let anim='idle',at=0,blink=2,hurtT=0,hist=[];const b0=V(0,0,0),b1=V(0,0,0),TX=V(1,0,0),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),TN=12,trail=C.wep==='sword'?mkTrail(TN):null;
 const SPIN={chest:[.12,.2,0],hips:[.08,.1,0],head:[-.05,0,0],uaR:[-.35,0,-1.35],laR:[-.1,0,0],haR:[.55,0,0],uaL:[-.2,0,1.1],laL:[-.3,0,0],thL:[-.45,0,.12],shL:[.6,0,0],thR:[.1,0,-.12],shR:[.35,0,0]};

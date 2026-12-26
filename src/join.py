@@ -6,7 +6,7 @@ h=h[:j]+hairx+h[j:]
 k=h.index("/* ===== 軀幹 ===== */")
 h=h.replace("//@@HEADGEAR\n","").replace("//@@OUTFIT\n",rest+"\nheadgear();outfit();\n").replace("//@@WEAPON\n","weapon();\n")
 a="const v=V(0,0,0);for(const s of ['L','R'])for(const z of";assert a in p
-i=p.rindex("B.root.position.y=-lo+bob}");p=p[:i]+"B.root.position.y=-lo+bob;limb(P,k)}"+p[i+len("B.root.position.y=-lo+bob}"):]
+i=p.rindex("B.root.position.y=lerp(-lo+bob,-SEATY,seat)}");p=p[:i]+"B.root.position.y=lerp(-lo+bob,-SEATY,seat);limb(P,k)}"+p[i+len("B.root.position.y=lerp(-lo+bob,-SEATY,seat)}"):]
 H="function makeHuman(C){newO();\n"+h+t.replace("//@@POSE",p)+"}\n"
 parts=[open('core.js').read(),H,open('actors.js').read()]
 import os

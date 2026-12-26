@@ -30,7 +30,7 @@ const NET=(()=>{
     case'join':addPeer(d.p);if(d.p)log(`${String(d.p.name).slice(0,10)} 加入了`,'item');AU.fx('join');full=1;lastS='';ui();break;
     case'leave':if(p)log(`${p.name} 離開了`);rmPeer(d.id);ui();break;
     case'host':setHost(d.h);ui();break;
-    case's':if(p){p.x=num(d.x,-45,45);p.z=num(d.z,-190,66);p.r=num(d.r,-7,7);p.hp=num(d.h,0,100);const L=num(d.l,1,99)|0;if(L!==p.lv){p.lv=L;label(p)}p.dead=!!d.d;if(!p.seen||Math.hypot(p.g.position.x-p.x,p.g.position.z-p.z)>9){p.seen=true;p.g.position.set(p.x,0,p.z)}}break;
+    case's':if(p){p.x=num(d.x,-45,45);p.z=num(d.z,-190,66);p.r=num(d.r,-7,7);p.hp=num(d.h,0,100);const L=num(d.l,1,99)|0;if(L!==p.lv){p.lv=L;label(p)}p.dead=!!d.d;p.sit=!!d.q;if(!p.seen||Math.hypot(p.g.position.x-p.x,p.g.position.z-p.z)>9){p.seen=true;p.g.position.set(p.x,0,p.z)}}break;
     case'look':if(p){p.look=d.look;dress(p)}break;
     case'c':if(p)say(p,String(d.m||'').slice(0,80));break;
     case'a':if(p)peerAct(p,d);break;
@@ -46,9 +46,9 @@ const NET=(()=>{
     if(d.k)shoot(d.k,m,()=>{if(d.sk==='fireball'){burst(c.x,1,c.z,0xff7a2f,14,.2);ringFx(c.x,c.z,2.5,0xff9a3c,.4)}},p);else burst(c.x,m.d.h*.5,c.z,0xffffff,5,.08);
     if(d.sk==='thunder'){ringFx(c.x,c.z,4.5,0xffe66d,.7);for(let i=0;i<4;i++)setTimeout(()=>boltFx(c.x+rnd(-2.5,2.5),c.z+rnd(-2.5,2.5)),i*80)}if(d.sk==='rain')arrowRain(c.x,c.z,4)}
   function update(dt){if(!S)return;for(const p of peers.values()){p.g.visible=p.seen;if(!p.seen)continue;const g=p.g.position,dx=p.x-g.x,dz=p.z-g.z,l=Math.hypot(dx,dz),k=1-Math.exp(-dt*9);g.x+=dx*k;g.z+=dz*k;let dr=p.r-p.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));if(p.dead){p.g.rotation.set(-PI/2,2,0);g.y=.3}else{p.g.rotation.x=0;g.y=0;p.g.rotation.y+=dr*Math.min(1,dt*12);if(p.spin>0){p.spin-=dt;p.g.rotation.y+=dt*26}}
-      p.b.visible=!p.dead;const vis=WORLD.seen(g,1.4,2.4);p.k3.hero.visible=vis;if(vis)p.k3.update(dt,p.dead?'dead':p.spin>0?'spin':l>.12?'run':'idle',1,.36);if(p.bubT>0){p.bubT-=dt;if(p.bubT<=0)p.bub.style.display='none'}}
+      p.b.visible=!p.dead;const vis=WORLD.seen(g,1.4,2.4);p.k3.hero.visible=vis;if(vis)p.k3.update(dt,p.dead?'dead':p.spin>0?'spin':l>.12?'run':p.sit?'sit':'idle',1,.36);if(p.bubT>0){p.bubT-=dt;if(p.bubT<=0)p.bub.style.display='none'}}
     if(P.bubT>0){P.bubT-=dt;if(P.bubT<=0)P.bub.style.display='none'}
-    if(!on)return;stT+=dt;if(stT>.12){const o={t:'s',x:+P.g.position.x.toFixed(2),z:+P.g.position.z.toFixed(2),r:+(S.hp>0?P.g.rotation.y%(PI*2):0).toFixed(2),h:Math.ceil(S.hp/D.maxhp*100),l:S.lv,d:S.hp<=0?1:0},j=JSON.stringify(o);if(j!==lastS||stT>1){stT=0;lastS=j;send(o)}}
+    if(!on)return;stT+=dt;if(stT>.12){const o={t:'s',x:+P.g.position.x.toFixed(2),z:+P.g.position.z.toFixed(2),r:+(S.hp>0?P.g.rotation.y%(PI*2):0).toFixed(2),h:Math.ceil(S.hp/D.maxhp*100),l:S.lv,d:S.hp<=0?1:0,q:P.sit?1:0},j=JSON.stringify(o);if(j!==lastS||stT>1){stT=0;lastS=j;send(o)}}
     if(host===id&&peers.size){mT+=dt;if(mT>.16){mT=0;const L=[];mons.forEach((m,i)=>{const e=[i,Math.round(m.g.position.x*10),Math.round(m.g.position.z*10),Math.max(0,Math.ceil(m.hp)),(m.dead?1:0)|(m.mv?2:0)|(m.chasing||m.state==='return'?4:0)],k=e.join();if(full||k!==m.sent){m.sent=k;L.push(e)}});full=0;beat+=1;if(L.length||beat>5){beat=0;send({t:'m',d:L})}}}}
   let beat=0;
   function follow(dt){for(const m of mons){const g=m.g,pos=g.position,B=m.B;if(m.dead){fade(m,dt);continue}if(m.nx===undefined)continue;const dx=m.nx-pos.x,dz=m.nz-pos.z,l=Math.hypot(dx,dz);if(l>8){pos.x=m.nx;pos.z=m.nz}else{const k=1-Math.exp(-dt*7);pos.x+=dx*k;pos.z+=dz*k}const mv=l>.12;if(mv)g.rotation.y=Math.atan2(dx,dz);else if(m.nf&4){let b=null,bd=6;for(const f of foes()){const q=Math.hypot(f.p.x-pos.x,f.p.z-pos.z);if(q<bd){bd=q;b=f}}if(b)g.rotation.y=Math.atan2(b.p.x-pos.x,b.p.z-pos.z)}m.chasing=!!(m.nf&4);showMon(m,dt,mv)}}
