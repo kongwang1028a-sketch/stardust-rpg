@@ -3,8 +3,8 @@
 export const PROTO = 1, MAX = 8;
 const HOST_ONLY = new Set(['m', 'ma', 'k', 'sl', 'pd']);
 const RELAY = new Set(['s', 'a', 'c', 'look']);
-const LOOK = v => typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v) ? v : null;
-const look = l => ({ w: LOOK(l && l.w), a: LOOK(l && l.a), h: LOOK(l && l.h) });
+const LOOK = v => typeof v === 'string' && /^[a-z0-9+]{1,14}$/.test(v) ? v : null;
+const look = l => ({ w: LOOK(l && l.w), a: LOOK(l && l.a), h: LOOK(l && l.h), j: l && l.j ? 1 : 0 });
 
 export class Room {
   constructor() { this.p = new Map(); this.host = 0; this.seq = 0; this.hostAt = 0; }
@@ -46,7 +46,7 @@ export class Room {
     const bad = e => { this.tx(c, { t: 'err', e }); try { c.close(); } catch {} };
     if (d.v !== PROTO) return bad('ver');
     if (this.p.size >= MAX) return bad('full');
-    if (!['sword', 'mage', 'archer'].includes(d.cls)) return bad('name');
+    if (!['sword', 'mage', 'archer', 'thief', 'priest', 'monk'].includes(d.cls)) return bad('name');
     const id = ++this.seq, st = c.st;
     st.id = id;
     st.info = { id, name: String(d.name || '冒險者').replace(/[\u0000-\u001f]/g, '').slice(0, 10) || '冒險者', cls: d.cls, look: look(d.look), lv: Math.max(1, Math.min(99, d.lv | 0)) };

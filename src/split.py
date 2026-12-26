@@ -97,6 +97,18 @@ core=rep(core," ce=cel(uv);"," ce=CE;")
 core=rep(core,"vec4 dn=cel(uv*5.2+.6*vec2(ns(vB*3.),ns(vB*3.+5.)));","vec4 dn=CE;")
 core=rep(core,"vec4 k=cel(uv*1.5+.5*ns(vB*1.3));","vec4 k=CE;")
 core=rep(core,"vec2 q=uv*2.6+vec2(ns(vB*1.1),ns(vB*1.1+4.))*1.2;vec4 k=cel(q);","vec4 k=CE;")
+# 效能：雜訊改用查表、頂點資料壓縮、上傳後釋放記憶體
+core=rep(core,"uniform sampler2D face;","uniform sampler2D face,nz;")
+i=core.index("float ns(vec3 x){");j=core.index("\n",i)
+core=core[:i]+"float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 t=texture2D(nz,(i.xy+vec2(37.,239.)*i.z+f.xy+.5)/256.).rg;return mix(t.x,t.y,f.z);}"+core[j:]
+core=rep(core,"vec3 k=vec3(i+g,1.7);vec2 r=g+vec2(h(k),h(k+4.3))*.86-f;","vec4 k=texture2D(nz,(i+g+.5)/256.);vec2 r=g+k.ba*.86-f;")
+core=rep(core,"id=h(k+9.1);","id=k.r;")
+core=rep(core,"({face:{value:null},","({face:{value:null},nz:{value:NZ},")
+core=rep(core,"const TM={value:0}","const NZ=(()=>{const n=256,R=new Uint8Array(n*n),d=new Uint8Array(n*n*4);let s=9;const r=()=>(s=s*16807%2147483647)&255;for(let i=0;i<n*n;i++)R[i]=r();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4;d[o]=R[y*n+x];d[o+1]=R[((y+239)&255)*n+((x+37)&255)];d[o+2]=r();d[o+3]=r()}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();\nconst TM={value:0}")
+i=core.index("  g.setAttribute('position',F(O.pos,3));");j=core.index("g.tris=O.idx.length/3;return g}")
+core=core[:i]+"""  const nv=O.pos.length/3,free=function(){this.array=new this.array.constructor(0)},A=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,!!z);t.onUpload(free);g.setAttribute(n,t)},v4=(src,T,m)=>{const a=new T(nv*4);for(let i=0;i<nv;i++)for(let j=0;j<3;j++)a[i*4+j]=Math.round(clamp(src[i*3+j],m===127?-1:0,1)*m);return a};
+  A('position',new Float32Array(O.pos),3);g.computeBoundingSphere();g.computeBoundingBox();A('bp',new Float32Array(O.bp),3);A('normal',v4(O.nor,Int8Array,127),4,1);A('onor',v4(O.on,Int8Array,127),4,1);A('color',v4(O.col,Uint8Array,255),4,1);A('dat',new Float32Array(O.dat),4);A('uv',new Float32Array(O.uv),2);
+  if(skin){A('skinIndex',new Uint8Array(O.si),4);A('skinWeight',Uint16Array.from(O.sw,x=>Math.round(x*65535)),4,1)}{const t=new THREE.BufferAttribute(nv<65536?new Uint16Array(O.idx):new Uint32Array(O.idx),1);t.onUpload(free);g.setIndex(t)}"""+core[j:]
 open('core.js','w').write(core)
 # ---------- human
 h=s
@@ -149,5 +161,20 @@ h=rep(h,"g.fillStyle='#a8692c';const bk={open:[5.325,5.475]","g.fillStyle=F0.bro
 h=rep(h,"rgba(244,140,115,.16)","rgba(244,130,120,'+(F0.blush||.16)+')")
 h=rep(h,"  // 鼻子\n","  if(F0.girl&&kind!=='blink'&&kind!=='hurt')for(const s of[-1,1]){g.strokeStyle='#3a221c';g.lineWidth=11;P([[.6*s,5.2],[.66*s,5.23,.7*s,5.27,.715*s,5.32]]);g.stroke();g.lineWidth=9;P([[.6*s,5.13],[.66*s,5.14,.7*s,5.16,.73*s,5.2]]);g.stroke()}\n  if(F0.old){g.strokeStyle='rgba(150,90,65,.45)';g.lineWidth=6;for(const s of[-1,1]){P([[.6*s,4.95],[.66*s,4.93,.7*s,4.9,.72*s,4.87]]);g.stroke();P([[.24*s,4.7],[.28*s,4.62,.3*s,4.56,.29*s,4.5]]);g.stroke()}P([[-.25,5.66],[-.1,5.69,.1,5.69,.25,5.66]]);g.stroke()}\n  // 鼻子\n")
 h=rep(h,"const FACE={};for(const k of ['open','smile','blink','shout','hurt'])FACE[k]=faceTex(k);","const FACES={},FACE=k=>FACES[k]||(FACES[k]=faceTex(k));")
+# 新職業：盜賊、祭司、格鬥家
+h=rep(h,"PADS=is.sword||GR.pads;","PADS=is.sword||GR.pads;is.robe=is.mage||is.priest;is.tun=is.sword||is.archer||is.thief||is.monk;is.brace=is.sword||is.archer||is.thief;is.strap=is.sword||is.archer||is.thief;is.pch=is.strap||is.shop;const DUAL=C.wep==='dagger'||C.wep==='fist';MAP.lsword=q=>{const p=MAP.sword(V(-q.x,q.y,q.z));p.x*=-1;return p};")
+h=rep(h,"if(is.sword||is.archer){ // 下襬","if(is.tun){ // 下襬")
+h=rep(h,"// 斜背帶\nif(is.sword||is.archer){","// 斜背帶\nif(is.strap){")
+h=rep(h,"if(is.sword||is.archer||is.shop){","if(is.pch){")
+h=rep(h,"  if(is.sword||is.archer){\n  put(armLoft([[.84","  if(is.brace){\n  put(armLoft([[.84")
+h=rep(h,"c:is.archer?K.leaD:K.trim,m:is.archer?'leather':'trim',w:F","c:is.sword?K.trim:K.leaD,m:is.sword?'trim':'leather',w:F")
+h=rep(h,"if(s==='L'||!C.wep){","if((s==='L'&&!DUAL)||!C.wep){")
+h=rep(h,"mode='sword';const at=(g,o={})=>add(g,{c:GL,m:GM,w:H,...o}),W=","const LS=s==='L';mode=LS?'lsword':'sword';const at=(g,o={})=>add(LS?mir(g):g,{c:GL,m:GM,w:H,...o}),W=")
+h=rep(h,"if(C.wep==='sword'){\n/* ===== 長劍","if(C.wep==='sword'||C.wep==='dagger')for(const LS of C.wep==='dagger'?[0,1]:[0]){\n/* ===== 長劍")
+h=rep(h,"mode='sword';\n{","mode=LS?'lsword':'sword';\n{")
+h=rep(h,"sw=(g,o)=>{g.p.forEach(q=>q.applyMatrix4(mx));add(g,{w:'sword',...o})}","DG=C.wep==='dagger',sw=(g,o)=>{g.p.forEach(q=>q.applyMatrix4(mx));add(LS?mir(g):g,{w:LS?'haL':'sword',...o})}")
+h=rep(h,"L1=[0,-1.55,-2.25,-2.4,-2.4][T],TP=[0,-1.9,-2.62,-2.85,-2.9][T]","L1=DG?[0,-.95,-1.15,-1.25,-1.3][T]:[0,-1.55,-2.25,-2.4,-2.4][T],TP=DG?[0,-1.25,-1.55,-1.7,-1.8][T]:[0,-1.9,-2.62,-2.85,-2.9][T]")
+h=rep(h,"sec(-1.4,1)","sec(DG?-.75:-1.4,1)")
+h=rep(h,"swordDeco(sw,T,w);","if(!DG)swordDeco(sw,T,w);else if(T>2)for(let i=0;i<3;i++)sw(xf(bx2(.05,.16,.02),{t:[0,-.65-i*.26,.058],r:[0,0,.785]}),{c:T===3?'#8dffa0':'#ffb35a',m:'glow',flat:true,ol:0});")
 open('human_base.js','w').write(h)
 # st_pose.js 直接維護，不再由 stage.js 產生

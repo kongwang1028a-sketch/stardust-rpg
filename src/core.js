@@ -75,9 +75,9 @@ vN=normalize(normalMatrix*objectNormal);vec4 mv=modelViewMatrix*IM*vec4(transfor
 mv.xyz+=vN*ow*dat.y;mv.z-=.012;
 #endif
 vP=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
-const FS=`precision highp float;varying vec3 vC,vB,vN,vP;varying vec4 vD;varying vec2 vU;varying vec3 vL,vM;uniform sampler2D face;uniform float flash,tm,det;uniform vec3 fogC,tint;uniform vec2 fogR;
+const FS=`precision highp float;varying vec3 vC,vB,vN,vP;varying vec4 vD;varying vec2 vU;varying vec3 vL,vM;uniform sampler2D face,nz;uniform float flash,tm,det;uniform vec3 fogC,tint;uniform vec2 fogR;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 t=texture2D(nz,(i.xy+vec2(37.,239.)*i.z+f.xy+.5)/256.).rg;return mix(t.x,t.y,f.z);}
 // 布料高度場：mm=0 棉布上衣、7 麻棉長褲
 float rd(float v){v=1.-abs(v*2.-1.);return v*v;}
 float cl(vec3 p,float mm){float az=atan(p.x,p.z);
@@ -89,7 +89,7 @@ float cl(vec3 p,float mm){float az=atan(p.x,p.z);
  float c=rd(ns(vec3(abs(p.x)*2.2+p.y*2.4,p.y*3.8-abs(p.x)*2.2,p.z*1.2)));
  return a*sk*.95+b*bl*.8+c*(.38+.55*ar)*(1.-sk);}
 // 皮革：不規則細胞顆粒（xy=離顆粒中心的方向，z=顆粒間溝槽，w=每顆的隨機值）
-vec4 cel(vec2 p){vec2 i=floor(p),f=fract(p),br=vec2(0.);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec3 k=vec3(i+g,1.7);vec2 r=g+vec2(h(k),h(k+4.3))*.86-f;float d=dot(r,r);if(d<a){b=a;a=d;br=r;id=h(k+9.1);}else if(d<b)b=d;}return vec4(-br,sqrt(b)-sqrt(a),id);}
+vec4 cel(vec2 p){vec2 i=floor(p),f=fract(p),br=vec2(0.);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec4 k=texture2D(nz,(i+g+.5)/256.);vec2 r=g+k.ba*.86-f;float d=dot(r,r);if(d<a){b=a;a=d;br=r;id=k.r;}else if(d<b)b=d;}return vec4(-br,sqrt(b)-sqrt(a),id);}
 float lh(vec3 p,float mm){
  if(mm==10.){float az=atan(abs(p.x)-.46,p.z+.05),an=exp(-pow((p.y-.62)/.17,2.)),fx=exp(-pow((p.z-.36)/.15,2.))*smoothstep(.62,.45,p.y)*smoothstep(.14,.24,p.y),sh=smoothstep(.75,.85,p.y)*smoothstep(1.1,1.,p.y);
   return rd(ns(vec3(az*1.1,p.y*8.5+.7*sin(az*1.3),2.)))*an*1.25+rd(ns(vec3(p.x*2.2,p.y*2.,p.z*12.)))*fx*1.2+rd(ns(vec3(az*1.6,p.y*2.6,6.)))*sh*.45;}
@@ -199,12 +199,14 @@ o=mix(o*tint,vec3(1.,.35,.3),flash*.5);gl_FragColor=vec4(mix(o,fogC,smoothstep(f
 #endif
 }`;
 
-const mkUni=o=>({face:{value:null},flash:{value:0},tm:TM,sway:{value:0},det:{value:1},ow:{value:.026},fogC:FOGC,fogR:FOGR,tint:{value:new THREE.Color(1,1,1)},...o});
+const mkUni=o=>({face:{value:null},nz:{value:NZ},flash:{value:0},tm:TM,sway:{value:0},det:{value:1},ow:{value:.026},fogC:FOGC,fogR:FOGR,tint:{value:new THREE.Color(1,1,1)},...o});
+const NZ=(()=>{const n=256,R=new Uint8Array(n*n),d=new Uint8Array(n*n*4);let s=9;const r=()=>(s=s*16807%2147483647)&255;for(let i=0;i<n*n;i++)R[i]=r();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4;d[o]=R[y*n+x];d[o+1]=R[((y+239)&255)*n+((x+37)&255)];d[o+2]=r();d[o+3]=r()}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
 const TM={value:0},FOGC={value:new THREE.Color('#9fd3f2')},FOGR={value:new THREE.Vector2(1e4,2e4)};
 const mkMat=(uni,out,skin)=>new THREE.ShaderMaterial({uniforms:uni,vertexShader:VS,fragmentShader:FS,skinning:!!skin,extensions:{derivatives:true},side:out?THREE.BackSide:THREE.FrontSide,defines:out?{OUT:1}:{}});
 function toGeo(skin=true){const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);
-  g.setAttribute('position',F(O.pos,3));g.setAttribute('bp',F(O.bp,3));g.setAttribute('normal',F(O.nor,3));g.setAttribute('onor',F(O.on,3));g.setAttribute('color',F(O.col,3));g.setAttribute('dat',F(O.dat,4));g.setAttribute('uv',F(O.uv,2));
-  if(skin){g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(O.si,4));g.setAttribute('skinWeight',F(O.sw,4))}g.setIndex(new THREE.Uint32BufferAttribute(O.idx,1));g.tris=O.idx.length/3;return g}
+  const nv=O.pos.length/3,free=function(){this.array=new this.array.constructor(0)},A=(n,a,k,z)=>{const t=new THREE.BufferAttribute(a,k,!!z);t.onUpload(free);g.setAttribute(n,t)},v4=(src,T,m)=>{const a=new T(nv*4);for(let i=0;i<nv;i++)for(let j=0;j<3;j++)a[i*4+j]=Math.round(clamp(src[i*3+j],m===127?-1:0,1)*m);return a};
+  A('position',new Float32Array(O.pos),3);g.computeBoundingSphere();g.computeBoundingBox();A('bp',new Float32Array(O.bp),3);A('normal',v4(O.nor,Int8Array,127),4,1);A('onor',v4(O.on,Int8Array,127),4,1);A('color',v4(O.col,Uint8Array,255),4,1);A('dat',new Float32Array(O.dat),4);A('uv',new Float32Array(O.uv),2);
+  if(skin){A('skinIndex',new Uint8Array(O.si),4);A('skinWeight',Uint16Array.from(O.sw,x=>Math.round(x*65535)),4,1)}{const t=new THREE.BufferAttribute(nv<65536?new Uint16Array(O.idx):new Uint32Array(O.idx),1);t.onUpload(free);g.setIndex(t)}g.tris=O.idx.length/3;return g}
 function rig(BD,g,uni,mats){const B={},list=BD.map(([n,p,x,y,z])=>{const b=new THREE.Bone();b.name=n;b.position.set(x,y,z);if(p){const q=BD.find(e=>e[0]===p);b.position.sub(V(q[2],q[3],q[4]));B[p].add(b)}B[n]=b;b.home=b.position.clone();return b});
   const hero=new THREE.Group();hero.add(B[BD[0][0]]);hero.updateMatrixWorld(true);const skel=new THREE.Skeleton(list);mats=mats||[mkMat(uni,false,true),mkMat(uni,true,true)];
   const ms=mats.map(m=>{const q=new THREE.SkinnedMesh(g,m);q.frustumCulled=false;hero.add(q);q.bind(skel,new THREE.Matrix4());return q});return{B,hero,ms}}

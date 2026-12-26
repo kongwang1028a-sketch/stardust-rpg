@@ -1,5 +1,5 @@
 /* ---------- 任務 ---------- */
-const NPCN={heal:'莉娜',shop:'老馬',weap:'凱爾',armo:'蘿莎',smith:'巴隆',guild:'艾琳',capt:'葛蘭',schol:'伊文',mia:'米亞'};
+const NPCN={heal:'莉娜',shop:'老馬',weap:'凱爾',armo:'蘿莎',smith:'巴隆',guild:'艾琳',capt:'葛蘭',schol:'伊文',mia:'米亞',sage:'奧菲'};
 /* kill＝打倒怪物，item＝收集道具；after＝要先完成的任務；give 裡 X1 這種代號會換成自己職業的武器 */
 const QUESTS=[
  {id:'g1',npc:'capt',lv:1,name:'草原的蘑菇',kill:'shroom',n:8,gold:80,exp:.9,give:{potion:5},
@@ -47,6 +47,9 @@ const QUESTS=[
  {id:'m3',npc:'mia',lv:22,after:['m2'],name:'雪做的朋友',item:'snowfur',n:6,gold:1800,exp:.5,give:{bunnyhat:1},
   say:['「你去過下雪的地方嗎？我從來沒看過雪。」','「小布說牠想要一個新朋友，白白的、軟軟的，跟雪一樣！」','「可以幫我帶六團雪兔絨毛嗎？我們會等你！」'],
   doing:'「雪是什麼味道呀？你可以幫我嚐一口嗎？」',done:'「你看！牠叫小雪！剩下的絨毛我做成帽子了，你戴起來一定很好看！」'},
+ {id:'j1',npc:'sage',lv:30,job:1,name:'星光的試煉',kill:'wisp',n:12,gold:3000,exp:.3,give:{xpotion:3},
+  say:['奧菲閉著眼睛，手杖頂端的寶石卻慢慢亮了起來。','「你走過森林、踏過雪原，身上的光已經和剛來時不一樣了。」','「要成為{職}，得先過最後一關。雪原的冰霜幽靈會映出人心裡的害怕。」','「去打倒十二隻，再回來見我。那時候，你就知道自己夠不夠格了。」'],
+  doing:'「冰霜幽靈在霜晶雪原的北半邊。害怕也沒關係，往前走就好。」',done:'「很好，你的眼神沒有動搖。」奧菲舉起手杖，星光落在你的肩上。「從今天起，你就是{職}。」'},
  {id:'k1',npc:'smith',lv:5,name:'好鋼要用火來煉',item:'ore',n:2,gold:150,exp:.6,give:{ore:6},
   say:['巴隆放下錘子，打量著你的武器，搖了搖頭。','「這把傢伙底子不差，就是沒睡醒。讓我敲一敲，它會更鋒利。」','「小石怪身上有星鐵礦，我這裡也有賣。拿兩個來，我教你什麼叫精煉。」'],
   doing:'「丘陵的小石怪偶爾會掉星鐵礦。等不及的話，跟我買也行。」',done:'「聽這個聲音，好鐵！這六個你拿去，現在就試試精煉。敲到 +4 之前，保證不會失敗。」'},
@@ -61,19 +64,19 @@ const QUESTS=[
 for(const id in MONS){const m=MONS[id];if(!m.boss)QUESTS.push({id:'b_'+id,npc:'guild',lv:Math.max(1,m.lv-3),rep:1,name:`討伐${m.name}`,kill:id,n:15,gold:m.lv*28+40,expN:Math.round(m.exp*7),give:m.lv>=8?{ore:m.lv>20?2:1}:{potion:2},
   say:[`艾琳翻開委託簿：「這張是${m.name}的討伐單，要打倒 15 隻。」`,'「回來找我蓋章就能領報酬。同一張單子可以重複接，不用跟別人搶。」'],doing:'「加油！回來記得找我蓋章喔。」',done:'「確認完成，蓋章！這是你的報酬，辛苦了。」'})}
 const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
-const HELLO={capt:'「村子的大門由我守著。有事快說。」',schol:'「嗯？喔，不好意思，我剛才在算星星的距離。」',mia:'「你好！這是小布，牠在跟你打招呼。」',guild:'「歡迎來到冒險者公會！想接討伐委託嗎？」',weap:'「好武器會挑主人。來看看哪一把在叫你？」',armo:'「命只有一條，穿好一點。」',smith:'「要精煉就把武器放上來。爐子正熱著！」',shop:'「要買點什麼嗎？怪物掉的雜物我也收喔。」'};
+const HELLO={sage:'「星星會替每個人指路。等你準備好了，就來找我。」',capt:'「村子的大門由我守著。有事快說。」',schol:'「嗯？喔，不好意思，我剛才在算星星的距離。」',mia:'「你好！這是小布，牠在跟你打招呼。」',guild:'「歡迎來到冒險者公會！想接討伐委託嗎？」',weap:'「好武器會挑主人。來看看哪一把在叫你？」',armo:'「命只有一條，穿好一點。」',smith:'「要精煉就把武器放上來。爐子正熱著！」',shop:'「要買點什麼嗎？怪物掉的雜物我也收喔。」'};
 const QS={
   st(q){if(S.q.a[q.id]!=null)return this.num(q)>=q.n?'ready':'doing';if(S.q.d[q.id]&&!q.rep)return'done';return S.lv>=q.lv&&(q.after||[]).every(k=>S.q.d[k])?'new':'lock'},
   num(q){return q.kill?Math.min(q.n,S.q.a[q.id]||0):Math.min(q.n,count(q.item))},
   goal:q=>q.kill?`打倒${MONS[q.kill].name}`:`收集${ITEMS[q.item].name}`,
   exp:q=>q.expN||Math.round(need(q.lv)*q.exp),
   item:k=>k[0]==='X'?'x'+k[1]+CLASSES[S.cls].k:k,
-  pay(q){return`${q.gold.toLocaleString()} 金、${this.exp(q).toLocaleString()} 經驗`+Object.entries(q.give||{}).map(([k,n])=>`、${ITEMS[this.item(k)].name} ×${n}`).join('')},
+  pay(q){return`${q.gold.toLocaleString()} 金、${this.exp(q).toLocaleString()} 經驗`+Object.entries(q.give||{}).map(([k,n])=>`、${ITEMS[this.item(k)].name} ×${n}`).join('')+(q.job?`、轉職成${CLASSES[S.cls].job}`:'')},
   active(){return QUESTS.filter(q=>S.q.a[q.id]!=null)},
   of(npc){let L=QUESTS.filter(q=>q.npc===npc).map(q=>[q,this.st(q)]).filter(e=>e[1]!=='lock'&&e[1]!=='done');if(npc==='guild')L=L.filter(([q,s])=>s!=='new'||q.lv<=S.lv).sort((a,b)=>b[0].lv-a[0].lv).filter(([q,s],i)=>s!=='new'||i<5);return L.sort((a,b)=>'ready new doing'.indexOf(a[1])-'ready new doing'.indexOf(b[1]))},
   kill(id){for(const q of this.active())if(q.kill===id&&S.q.a[q.id]<q.n)S.q.a[q.id]++},
   take(q){S.q.a[q.id]=0;delete S.q.r;AU.fx('join');log(`接下任務「${q.name}」`,'gold');save()},
-  finish(q){if(this.st(q)!=='ready')return false;if(q.item)removeItem(q.item,q.n);delete S.q.a[q.id];S.q.d[q.id]=(S.q.d[q.id]||0)+1;S.gold+=q.gold;for(const k in q.give||{})addItem(this.item(k),q.give[k]);AU.fx('lv');toast('任務完成！');log(`完成「${q.name}」，得到 ${this.pay(q)}`,'gold');gainExp(this.exp(q),null);save();return true},
+  finish(q){if(this.st(q)!=='ready')return false;if(q.item)removeItem(q.item,q.n);delete S.q.a[q.id];S.q.d[q.id]=(S.q.d[q.id]||0)+1;S.gold+=q.gold;for(const k in q.give||{})addItem(this.item(k),q.give[k]);AU.fx('lv');toast('任務完成！');log(`完成「${q.name}」，得到 ${this.pay(q)}`,'gold');gainExp(this.exp(q),null);save();if(q.job&&!S.job){$('dlg').hidden=true;promote()}return true},
   /* 每秒看幾次：更新左上角進度與村民頭上的記號 */
   seen:{},last:'',tick(){const A=this.active();for(const q of A){const r=this.num(q)>=q.n,k=this.seen[q.id];if(r&&k===false){log(`「${q.name}」的目標達成了，回去找${NPCN[q.npc]}吧`,'gold');AU.fx('join')}this.seen[q.id]=r}
     const h=A.slice(0,3).map(q=>{const n=this.num(q),r=n>=q.n;return`<div class="${r?'ok':''}"><b>${q.name}</b><span>${r?`找${NPCN[q.npc]}回報`:`${q.kill?MONS[q.kill].name:ITEMS[q.item].name} ${n}/${q.n}`}</span></div>`}).join('')+(A.length>3?`<em>還有 ${A.length-3} 個</em>`:'');if(h!==this.last){this.last=h;$('qtrk').innerHTML=h;$('qtrk').hidden=!h}
@@ -85,9 +88,9 @@ let tk2=null;
 function questRows(npc){const L=QS.of(npc);return L.length?`<div class="ql">${L.map(([q,s])=>`<button data-q="${q.id}" class="${s}"><i>${{new:'！',ready:'？',doing:'…'}[s]}</i><span><b>${q.name}</b><small>${QS.goal(q)} ${s==='new'?`×${q.n}`:`${QS.num(q)}/${q.n}`}</small></span><em>${{new:'看看',ready:'回報',doing:'進行中'}[s]}</em></button>`).join('')}</div>`:''}
 function renderTalk(){const n=tk2.npc,m=npcs.find(e=>e.kind===n);$('dlgTitle').textContent=m.name;if(!tk2.q){const r=questRows(n);$('dlgBody').innerHTML=`<p class="say">${HELLO[n]}</p>${r||`<p class="empty">${n==='guild'?'目前沒有適合你的委託。':QUESTS.some(q=>q.npc===n&&QS.st(q)==='lock')?`等你更強一點，${NPCN[n]}還有事想拜託你。`:'目前沒有任務。'}</p>`}`;return}
   const q=QM[tk2.q],s=tk2.st,pg=s==='new'?q.say:[s==='ready'?q.done:q.doing],i=tk2.i,end=i>=pg.length-1;
-  $('dlgBody').innerHTML=`<h3>${q.name}${pg.length>1?`<small class="pg">${i+1}/${pg.length}</small>`:''}</h3><p class="say big">${pg[i]}</p>${end?`<div class="goal"><div><span>目標</span><b>${QS.goal(q)} ${s==='new'?`×${q.n}`:`${QS.num(q)}/${q.n}`}</b></div><div><span>報酬</span><b>${QS.pay(q)}</b></div></div>`:''}<div class="row2">${!end?'<button class="btn primary" data-act="next">繼續</button><button class="btn" data-act="skip">跳過</button>':s==='new'?'<button class="btn primary" data-act="take">接受任務</button><button class="btn" data-act="back">先不要</button>':s==='ready'?'<button class="btn primary" data-act="fin">領取報酬</button>':'<button class="btn" data-act="back">知道了</button>'}</div>`}
+  $('dlgBody').innerHTML=`<h3>${q.name}${pg.length>1?`<small class="pg">${i+1}/${pg.length}</small>`:''}</h3><p class="say big">${pg[i].replace('{職}',CLASSES[S.cls].job)}</p>${end?`<div class="goal"><div><span>目標</span><b>${QS.goal(q)} ${s==='new'?`×${q.n}`:`${QS.num(q)}/${q.n}`}</b></div><div><span>報酬</span><b>${QS.pay(q)}</b></div></div>`:''}<div class="row2">${!end?'<button class="btn primary" data-act="next">繼續</button><button class="btn" data-act="skip">跳過</button>':s==='new'?'<button class="btn primary" data-act="take">接受任務</button><button class="btn" data-act="back">先不要</button>':s==='ready'?'<button class="btn primary" data-act="fin">領取報酬</button>':'<button class="btn" data-act="back">知道了</button>'}</div>`}
 function talkAct(d){if(d.q){const q=QM[d.q],st=q&&QS.st(q);if(!q||st==='lock'||st==='done')return;tk2={npc:q.npc,q:q.id,i:0,st};dlgKind='talk';renderTalk();return}
-  const q=tk2&&QM[tk2.q];if(d.act==='next')tk2.i++;else if(d.act==='skip')tk2.i=q.say.length-1;else{if(d.act==='take'&&QS.st(q)==='new'){QS.take(q);if(tk2.npc!=='guild'){$('dlg').hidden=true;QS.tick();return}}else if(d.act==='fin')QS.finish(q);QS.tick();openNpc(npcs.find(e=>e.kind===tk2.npc));return}renderTalk()}
+  const q=tk2&&QM[tk2.q];if(d.act==='next')tk2.i++;else if(d.act==='skip')tk2.i=q.say.length-1;else{if(d.act==='take'&&QS.st(q)==='new'){QS.take(q);if(tk2.npc!=='guild'){$('dlg').hidden=true;QS.tick();return}}else if(d.act==='fin'){QS.finish(q);if(q.job){QS.tick();return}}QS.tick();openNpc(npcs.find(e=>e.kind===tk2.npc));return}renderTalk()}
 function questTab(){const A=QS.active(),N=npcs.filter(n=>QUESTS.some(q=>q.npc===n.kind&&!q.rep&&QS.st(q)==='new')),dn=QUESTS.filter(q=>!q.rep&&S.q.d[q.id]).length;
   return(A.length?A.map(q=>{const n=QS.num(q),r=n>=q.n;return`<div class="skr"><div><b>${q.name}</b><span class="lv">${n}/${q.n}</span><p>${r?`目標達成，回去找${NPCN[q.npc]}領報酬。`:QS.goal(q)}<br>報酬：${QS.pay(q)}</p><span class="bar xp"><i style="width:${n/q.n*100}%"></i></span></div><div class="acts2">${r?`<button class="btn primary" data-go="${q.npc}">去找${NPCN[q.npc]}</button>`:`<button class="btn primary" data-hunt="${q.id}">自動打</button>`}<button class="btn" data-drop="${q.id}">放棄</button></div></div>`}).join(''):'<p class="empty">還沒有接任務。村民頭上有「！」就是有事想拜託你。</p>')
    +(N.length?`<h3>有新任務的村民</h3><div class="row2">${N.map(n=>`<button class="btn" data-go="${n.kind}">${n.name}</button>`).join('')}</div>`:'')+`<p class="empty">已完成 ${dn} / ${QUESTS.filter(q=>!q.rep).length} 個劇情任務。公會的討伐委託可以一直重複接。</p>`}
@@ -121,14 +124,20 @@ const BOT=(()=>{let on=false,left=0,done=0,q=null,skip=new Map(),hpT=0,mark=null
     const full=left&&done>=left,bag=()=>{let b=null,bd=14;if(c.loot&&!ch.length)for(const d of drops){if((d.no||0)>2)continue;const l=Math.hypot(d.x-pos.x,d.z-pos.z);if(l<bd){bd=l;b=d}}return b};
     if(full&&!ch.length&&!P.dest&&!bag()){stop(`打完 ${done} 隻了，自動打怪結束`);return}
     if(P.sit){if(ch.length||(S.hp>=D.maxhp*.95&&S.sp>=D.maxsp*.5))P.sit=false;else return}
+    if(pc<Math.max(c.hp,60)&&c.skill){const i=CLASSES[S.cls].skills.findIndex(k=>SKILLS[k].type==='heal'),k=CLASSES[S.cls].skills[i],l=k&&S.skills[k];if(l&&!(P.cds[k]>0)&&S.sp>=SKILLS[k].sp+l-1)useSkill(i)}
     if(pc<c.hp){if(c.heal==='pot'&&hasPot()){if(hpT<=0){usePot('hp');hpT=.8}}
       else{if(c.heal==='pot'&&!warned){warned=true;log('藥水喝完了，改成坐下休息','warn')}if(!ch.length){P.target=P.pending=P.dest=P.npcGo=null;P.sit=true;return}}}
     if(P.npcGo||P.pending||P.dest)return;
     const t=P.target;if(t&&!t.dead){
       if(mark!==t||t.hp<mH){mark=t;mH=t.hp;mT=0}else if((mT+=dt)>12){skip.set(t,now+15);P.target=null;return}
-      if(c.skill){const k=CLASSES[S.cls].skills,A=SKILLS[k[1]],use=i=>{const s=SKILLS[k[i]],l=S.skills[k[i]]||0;return l&&!(P.cds[k[i]]>0)&&S.sp>=s.sp+l-1};
-        if(use(1)&&monsIn(A.type==='self'?pos:t.g.position,A.radius*.9).length>=2&&(A.type!=='self'||dist(pos,t.g.position)<A.radius)){useSkill(1);return}
-        if(use(0)&&t.hp>D.atk*.5&&dist(pos,t.g.position)<SKILLS[k[0]].range+3)useSkill(0)}return}
+      if(c.skill){const k=CLASSES[S.cls].skills,near=dist(pos,t.g.position),pw=Math.max(D.atk,D.matk);
+        for(const i of[3,2,1,0]){const s=SKILLS[k[i]],l=S.skills[k[i]]||0;if(!l||(s.job&&!S.job)||P.cds[k[i]]>0||S.sp<s.sp+l-1)continue;
+          if(s.type==='heal'){if(pc<72){useSkill(i);return}continue}
+          if(s.type==='buff'){if(!hasBuff(s.buff)&&near<12&&(t.d.boss||t.hp>pw*3)){useSkill(i);return}continue}
+          if(near>(s.range||s.radius)+3)continue;
+          if(s.type==='self'){if(near<s.radius&&(t.d.boss||monsIn(pos,s.radius*.9).length>=2)){useSkill(i);return}continue}
+          if(s.type==='area'){if(t.d.boss||monsIn(t.g.position,s.radius*.9).length>=2||(i===2&&t.hp>pw*3)){useSkill(i);return}continue}
+          if(t.hp>pw*(i===2?2.2:.5)){useSkill(i);return}}}return}
     {const b=bag();if(b){b.no=(b.no||0)+1;P.dest=new THREE.Vector3(b.x,0,b.z);return}}if(full&&!ch.length)return;
     let b=null,bd=1e9;for(const m of ch.length?ch:mons){if(!ch.length&&!okMon(m))continue;const l=dist(pos,m.g.position);if(l<bd){bd=l;b=m}}
     if(b){P.target=b;mark=null;idle=0;return}

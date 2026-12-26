@@ -94,13 +94,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #acts button.off{filter:grayscale(.85) brightness(.75)}
 #sk0{right:0;bottom:0;width:78px;height:78px;background:radial-gradient(circle at 40% 35%,#ffb15c,#d9621f)}
 #sk1{right:86px;bottom:4px;width:66px;height:66px;background:radial-gradient(circle at 40% 35%,#b88cff,#6a3fc0)}
+#sk2{right:158px;bottom:4px;width:60px;height:60px;background:radial-gradient(circle at 40% 35%,#ffd86a,#c98a12)}#sk3{right:180px;bottom:70px;width:56px;height:56px;background:radial-gradient(circle at 40% 35%,#7fd0ff,#2a78b8)}#acts #sk2 span,#acts #sk3 span{font-size:12px}#acts button span{white-space:pre}
+#bfTxt{margin-left:auto;font-size:11px;color:#9dffb0}.lock{font-size:13px;font-weight:700;color:#8a8273}
 #hpBtn{right:6px;bottom:88px;width:54px;height:54px;background:radial-gradient(circle at 40% 35%,#ff8a8d,#c42f35)}
 #autoBtn{right:122px;bottom:78px;width:54px;height:54px;background:radial-gradient(circle at 40% 35%,#6fd08a,#23804a)}#acts #autoBtn span{font-size:12px}
 #autoBtn.on{background:radial-gradient(circle at 40% 35%,#ffe08a,#d98a12);animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,210,63,.4)}}
 #sitBtn{right:12px;bottom:150px;width:44px;height:44px;background:radial-gradient(circle at 40% 35%,#b9a48a,#6f5a42)}#sitBtn.on{background:radial-gradient(circle at 40% 35%,#ffe08a,#d98a12)}
 #qtrk{position:absolute;left:10px;top:128px;width:min(190px,46vw);padding:6px 10px;border-radius:10px;background:rgba(19,42,79,.62);text-align:left;font-size:12px;line-height:1.35}#qtrk div+div{margin-top:4px}#qtrk b{display:block;color:#ffe08a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qtrk .ok span{color:#9dffb0;font-weight:700}#qtrk em{font-style:normal;opacity:.8}
+@media(max-width:374px){#menu button{width:46px!important;height:46px!important}#menu{grid-template-columns:46px 46px!important}}
 @media(max-width:480px){#menu{display:grid;grid-template-columns:52px 52px}#log{bottom:134px}#chatBox{bottom:134px}}
-@media(max-height:480px){#qtrk{top:10px;left:252px}#sitBtn{right:182px;bottom:82px}#mini{width:53px;height:80px}}
+@media(max-height:480px){#qtrk{top:10px;left:252px}#sitBtn{right:244px;bottom:76px}#mini{width:53px;height:80px}}
 #spBtn{right:68px;bottom:82px;width:48px;height:48px;background:radial-gradient(circle at 40% 35%,#8ab8ff,#2a62c9)}
 </style>
 <div id="hud" hidden>
@@ -109,7 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="row"><label>HP</label><span class="bar hp"><i id="hpBar"></i></span><small id="hpTxt"></small></div>
     <div class="row"><label>SP</label><span class="bar sp"><i id="spBar"></i></span><small id="spTxt"></small></div>
     <div class="row"><label>EXP</label><span class="bar xp"><i id="xpBar"></i></span><small id="xpTxt"></small></div>
-    <div class="gold"><span class="coin"></span><b id="hGold"></b></div>
+    <div class="gold"><span class="coin"></span><b id="hGold"></b><span id="bfTxt" hidden></span></div>
   </section>
   <button id="qtrk" hidden aria-label="任務"></button>
   <section id="mapbox"><canvas id="mini" width="90" height="136"></canvas><div id="zoneName"></div><button id="zoomBtn">拉遠</button><button id="netBtn">連線</button><button id="setBtn">設定</button><button id="chatBtn" hidden>聊天</button></section>
@@ -123,6 +126,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button id="sk1" data-sk="1"><span></span><em></em><i class="cd"></i></button>
     <button id="autoBtn"><span>AUTO</span><em>設定</em></button>
     <button id="sitBtn"><span>坐下</span></button>
+    <button id="sk2" data-sk="2" hidden><span></span><em></em><i class="cd"></i></button>
+    <button id="sk3" data-sk="3" hidden><span></span><em></em><i class="cd"></i></button>
     <button id="hpBtn"><span>HP</span><em id="hpCnt">0</em><i class="cd"></i></button>
     <button id="spBtn"><span>SP</span><em id="spCnt">0</em><i class="cd"></i></button>
   </div>
@@ -180,6 +185,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #dead p{margin:0 0 18px;opacity:.85}
 #dead .btn{font-size:16px;min-height:48px;padding:0 26px}
 </style>
+<div id="crash" class="ov" style="z-index:60;align-items:center" hidden><div class="win"><header><b>畫面暫停了</b></header><div class="body"><p class="say">手機的記憶體不夠，畫面停住了。進度已經存好，按下面就能接著玩。</p><div class="row2"><button class="btn primary wide" onclick="location.reload()">重新載入</button></div></div></div></div>
 <div id="dead" hidden><div><h2>你倒下了</h2><p id="deadTxt"></p><button class="btn primary" id="reviveBtn">回到星屑鎮</button></div></div>
 
 <style>
@@ -187,10 +193,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #title .tt{width:min(560px,100%);text-align:center}
 #title h1{margin:0;font-size:clamp(40px,11vw,60px);line-height:1.05;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 4px 0 #2b5ca8,0 8px 24px rgba(0,0,0,.5)}
 #title .sub{margin:6px 0 14px;font-size:14px;opacity:.85}
-#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.card{padding:10px 6px 10px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);text-align:center;transition:transform .15s,background .15s}
-.card svg{width:40px;height:40px;display:block;margin:0 auto 2px}
-.card b{display:block;font-size:17px}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px}#cInfo{min-height:66px;margin-bottom:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;text-align:left;font-size:13px}#cInfo b{color:var(--gold);font-size:15px}#cInfo small{display:block;opacity:.75}
+@media(max-width:480px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#title .sub{margin:4px 0 8px}#cInfo{grid-template-columns:minmax(0,1fr) 116px}}
+.card{padding:6px 4px 7px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);text-align:center;transition:transform .15s,background .15s}
+.card svg{width:32px;height:32px;display:block;margin:0 auto 2px}
+.card b{display:block;font-size:15px}
 .card p{margin:2px 0 6px;font-size:11px;line-height:1.35;opacity:.85;min-height:30px}
 .card.on{background:rgba(244,183,58,.22);border-color:var(--gold);transform:translateY(-4px)}
 .meter{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:4px;font-size:10px;margin-top:2px;text-align:left}
@@ -207,7 +214,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="tt">
     <h1>星屑大陸</h1>
     <p class="sub">網頁 3D RPG・單人冒險，也能和朋友連線</p>
-    <div id="cards"></div>
+    <div id="cards"></div><div id="cInfo"></div>
     <label class="nm">角色名稱 <input id="pname" maxlength="10" value="冒險者" autocomplete="off"></label>
     <div class="row2"><button id="newBtn" class="btn primary">開始冒險</button><button id="contBtn" class="btn" hidden></button><button id="slotBtn" class="btn">存檔</button></div>
     <p class="help" id="loadTxt">載入中…</p>
@@ -225,16 +232,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 /* 五個存檔欄：第 1 欄是舊的 2D 版存檔，第 2 欄是 3D 測試版存檔，兩份都保留 */
 const KEYS=['stardust-rpg-save-v1','stardust-rpg-save-v1-3dtest','stardust-rpg-save-s3','stardust-rpg-save-s4','stardust-rpg-save-s5'];let slot=0;
-const store={get(i){try{const v=JSON.parse(localStorage.getItem(KEYS[i]));return v&&typeof v==='object'&&['sword','mage','archer'].includes(v.cls)?v:null}catch(e){return null}},set(i,v){try{localStorage.setItem(KEYS[i],JSON.stringify(v));return true}catch(e){return false}},del(i){try{localStorage.removeItem(KEYS[i])}catch(e){}},all(){return KEYS.map((k,i)=>({i,s:store.get(i)}))}};
+const store={get(i){try{const v=JSON.parse(localStorage.getItem(KEYS[i]));return v&&typeof v==='object'&&['sword','mage','archer','thief','priest','monk'].includes(v.cls)?v:null}catch(e){return null}},set(i,v){try{localStorage.setItem(KEYS[i],JSON.stringify(v));return true}catch(e){return false}},del(i){try{localStorage.removeItem(KEYS[i])}catch(e){}},all(){return KEYS.map((k,i)=>({i,s:store.get(i)}))}};
 function copyText(t,ok){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();note(r?ok:'無法自動複製，請長按文字手動複製')};try{navigator.clipboard.writeText(t).then(()=>note(ok),f)}catch(e){f()}}
 function note(t){if(mode==='game')log(t,'gold');const e=$('noteBar');e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>{e.hidden=true},2600)}
 const need=lv=>Math.floor(18*lv**1.55);
 
 /* ---------- 資料 ---------- */
 const CLASSES={
-  sword:{k:'s',name:'劍士',hp:60,sp:15,hpL:14,spL:2,range:2,basic:'melee',stat:{str:8,agi:5,vit:7,int:1,dex:4},skills:['bash','whirl'],cloth:0x3466c2,pants:0x2a2f45,hair:0x6b3e1f,hat:'helm',weapon:'sword',desc:'近戰坦克，血厚、輸出穩定',meter:[5,1,1]},
-  mage:{k:'m',name:'法師',hp:35,sp:40,hpL:7,spL:6,range:8,basic:'bolt',stat:{str:1,agi:4,vit:4,int:9,dex:7},skills:['fireball','thunder'],cloth:0x7a3fb8,pants:0x3a2a55,hair:0xe8d07a,hat:'wizard',weapon:'staff',desc:'遠程魔法，範圍傷害最強',meter:[2,5,4]},
-  archer:{k:'a',name:'弓箭手',hp:45,sp:25,hpL:9,spL:3,range:9,basic:'arrow',stat:{str:3,agi:7,vit:4,int:3,dex:9},skills:['double','rain'],cloth:0x2f8f55,pants:0x4a3a28,hair:0x2b2b2b,hat:'cap',weapon:'bow',desc:'遠程物理，攻速快、命中高',meter:[3,2,5]}
+  sword:{k:'s',name:'劍士',hp:60,sp:15,hpL:14,spL:2,range:2,basic:'melee',stat:{str:8,agi:5,vit:7,int:1,dex:4},skills:['bash','whirl','holyblade','guard'],job:'聖騎士',cloth:0x3466c2,pants:0x2a2f45,hair:0x6b3e1f,hat:'helm',weapon:'sword',desc:'近戰坦克，血厚、輸出穩定',meter:[5,1,1]},
+  mage:{k:'m',name:'法師',hp:35,sp:40,hpL:7,spL:6,range:8,basic:'bolt',stat:{str:1,agi:4,vit:4,int:9,dex:7},skills:['fireball','thunder','meteor','nova'],job:'大魔導士',cloth:0x7a3fb8,pants:0x3a2a55,hair:0xe8d07a,hat:'wizard',weapon:'staff',desc:'遠程魔法，範圍傷害最強',meter:[2,5,4]},
+  archer:{k:'a',name:'弓箭手',hp:45,sp:25,hpL:9,spL:3,range:9,basic:'arrow',stat:{str:3,agi:7,vit:4,int:3,dex:9},skills:['double','rain','snipe','haste'],job:'神射手',cloth:0x2f8f55,pants:0x4a3a28,hair:0x2b2b2b,hat:'cap',weapon:'bow',desc:'遠程物理，攻速快、命中高',meter:[3,2,5]},
+  thief:{k:'t',name:'盜賊',hp:50,sp:20,hpL:11,spL:3,range:1.9,basic:'melee',stat:{str:7,agi:9,vit:4,int:1,dex:4},skills:['stab','fan','shadow','veil'],job:'暗影刺客',desc:'雙刀近戰，出手快、常暴擊又會閃避',meter:[3,2,1]},
+  priest:{k:'p',name:'祭司',hp:42,sp:38,hpL:9,spL:6,range:7,basic:'holy',stat:{str:1,agi:3,vit:6,int:9,dex:6},skills:['holy','healing','judge','bless'],job:'大主教',desc:'會補血的法術職業，和朋友連線最吃香',meter:[3,5,3]},
+  monk:{k:'f',name:'格鬥家',hp:56,sp:22,hpL:13,spL:3,range:1.8,basic:'melee',stat:{str:8,agi:7,vit:6,int:1,dex:3},skills:['combo','quake','dragon','focus'],job:'武鬥宗師',desc:'拳套近戰，連續出拳、攻守平均',meter:[4,2,1]}
 };
 const SKILLS={
   bash:{name:'怒擊',sp:8,cd:1.2,type:'target',range:2.2,mult:2.5,per:.4,desc:'用盡全力的一擊'},
@@ -242,7 +252,25 @@ const SKILLS={
   fireball:{name:'火球術',sp:12,cd:1.5,type:'target',range:9,mult:3,per:.5,magic:1,desc:'命中後爆炸，波及周圍敵人'},
   thunder:{name:'雷暴',sp:22,cd:6,type:'area',range:9,radius:4.5,mult:2.2,per:.35,magic:1,need:5,desc:'召喚落雷轟擊一整片區域'},
   double:{name:'二連矢',sp:9,cd:1.2,type:'target',range:10,mult:1.5,per:.25,desc:'連續射出兩支箭'},
-  rain:{name:'箭雨',sp:18,cd:5,type:'area',range:10,radius:4,mult:1.6,per:.3,need:5,desc:'箭矢如雨落在一片區域'}
+  rain:{name:'箭雨',sp:18,cd:5,type:'area',range:10,radius:4,mult:1.6,per:.3,need:5,desc:'箭矢如雨落在一片區域'},
+  stab:{name:'影襲',sp:8,cd:1.3,type:'target',range:6,mult:2.4,per:.4,desc:'瞬間衝到目標身邊刺擊'},
+  fan:{name:'飛刀亂舞',sp:14,cd:4.5,type:'self',radius:4.5,mult:1.7,per:.3,need:5,desc:'向四面八方射出飛刀'},
+  holy:{name:'聖光彈',sp:9,cd:1.3,type:'target',range:9,mult:2.7,per:.45,magic:1,desc:'用聖光攻擊一個敵人'},
+  healing:{name:'治癒術',sp:14,cd:3,type:'heal',party:1,need:2,v:lv=>Math.round(D.matk*(1.1+.22*lv)+30),desc:'替自己和身邊的隊友補血'},
+  combo:{name:'連環拳',sp:8,cd:1.2,type:'target',range:2.1,mult:2.7,per:.42,desc:'一口氣打出三拳'},
+  quake:{name:'震地擊',sp:15,cd:5,type:'self',radius:4,mult:1.8,per:.3,need:5,desc:'一拳打在地上，震傷周圍敵人'},
+  holyblade:{name:'聖光斬',sp:24,cd:6,type:'area',range:2.6,radius:3.4,mult:3.6,per:.45,job:1,desc:'聖光從天而降，重創目標與周圍'},
+  guard:{name:'聖盾',sp:25,cd:25,type:'buff',buff:'guard',party:1,job:1,desc:'12 秒內受到的傷害減少四成，附近隊友也有效'},
+  meteor:{name:'隕石術',sp:38,cd:8,type:'area',range:10,radius:5,mult:4,per:.5,magic:1,job:1,desc:'召喚隕石砸向一大片區域'},
+  nova:{name:'冰霜新星',sp:28,cd:9,type:'self',radius:5.5,mult:2.4,per:.35,magic:1,job:1,desc:'冰凍周圍敵人，讓牠們變慢 4 秒'},
+  snipe:{name:'狙擊',sp:24,cd:5,type:'target',range:14,mult:5,per:.6,job:1,desc:'從遠處射出致命的一箭'},
+  haste:{name:'疾風',sp:22,cd:26,type:'buff',buff:'haste',job:1,desc:'14 秒內攻擊速度大幅提高'},
+  shadow:{name:'暗影連斬',sp:22,cd:4.5,type:'target',range:2.4,mult:5,per:.6,job:1,desc:'一瞬間連斬五刀'},
+  veil:{name:'殺意',sp:22,cd:26,type:'buff',buff:'veil',job:1,desc:'12 秒內暴擊率 +35%、迴避 +15%'},
+  judge:{name:'神聖審判',sp:34,cd:8,type:'area',range:9,radius:4.5,mult:3.6,per:.45,magic:1,job:1,desc:'光柱落下，審判一片區域的敵人'},
+  bless:{name:'神聖祝福',sp:30,cd:28,type:'buff',buff:'bless',party:1,job:1,desc:'20 秒內攻擊與魔攻 +20%，並持續回血，隊友也有效'},
+  dragon:{name:'升龍拳',sp:22,cd:5,type:'target',range:2.2,mult:5.2,per:.6,job:1,desc:'把全身的力氣灌進一拳'},
+  focus:{name:'氣功',sp:22,cd:26,type:'buff',buff:'focus',job:1,desc:'14 秒內攻擊 +25%，並持續回血'}
 };
 const ITEMS={
   potion:{name:'紅色藥水',type:'use',heal:60,price:12,col:0xe5484d,desc:'回復 60 HP'},
@@ -282,6 +310,27 @@ const ITEMS={
   x1a:{name:'複合戰弓',type:'weapon',cls:'archer',atk:19,price:650},
   x2a:{name:'秘銀長弓',type:'weapon',cls:'archer',atk:55,price:7200},
   x3a:{name:'星鋼巨弓',type:'weapon',cls:'archer',atk:119,price:36000},
+  w1t:{name:'新手雙刃',type:'weapon',cls:'thief',atk:9,price:60},
+  w2t:{name:'精鋼雙刃',type:'weapon',cls:'thief',atk:31,price:1800},
+  w3t:{name:'古樹雙牙',type:'weapon',cls:'thief',atk:74,price:6000},
+  w4t:{name:'炎龍雙牙',type:'weapon',cls:'thief',atk:148,price:20000},
+  x1t:{name:'遊俠雙刃',type:'weapon',cls:'thief',atk:18,price:650},
+  x2t:{name:'秘銀雙刃',type:'weapon',cls:'thief',atk:50,price:7200},
+  x3t:{name:'星鋼雙刃',type:'weapon',cls:'thief',atk:108,price:36000},
+  w1p:{name:'見習聖杖',type:'weapon',cls:'priest',matk:9,price:60},
+  w2p:{name:'銀翼聖杖',type:'weapon',cls:'priest',matk:31,price:1800},
+  w3p:{name:'古樹聖杖',type:'weapon',cls:'priest',matk:75,price:6000},
+  w4p:{name:'炎龍聖杖',type:'weapon',cls:'priest',matk:152,price:20000},
+  x1p:{name:'白蠟聖杖',type:'weapon',cls:'priest',matk:18,price:650},
+  x2p:{name:'秘銀聖杖',type:'weapon',cls:'priest',matk:52,price:7200},
+  x3p:{name:'星鋼聖杖',type:'weapon',cls:'priest',matk:110,price:36000},
+  w1f:{name:'皮革拳套',type:'weapon',cls:'monk',atk:9,price:60},
+  w2f:{name:'精鋼拳套',type:'weapon',cls:'monk',atk:32,price:1800},
+  w3f:{name:'古樹拳套',type:'weapon',cls:'monk',atk:77,price:6000},
+  w4f:{name:'炎龍拳套',type:'weapon',cls:'monk',atk:155,price:20000},
+  x1f:{name:'鉚釘拳套',type:'weapon',cls:'monk',atk:19,price:650},
+  x2f:{name:'秘銀拳套',type:'weapon',cls:'monk',atk:53,price:7200},
+  x3f:{name:'星鋼拳套',type:'weapon',cls:'monk',atk:113,price:36000},
   cloth:{name:'布衣',type:'armor',def:1,price:20},
   armor1:{name:'皮甲',type:'armor',def:6,price:400},
   armor1b:{name:'鎖子甲',type:'armor',def:10,hp:20,price:850},
@@ -322,14 +371,18 @@ let seed=11;const srand=()=>{seed=seed*16807%2147483647;return(seed-1)/214748364
 /* ---------- 載入：分段做，不讓畫面卡住 ---------- */
 let tk=performance.now();const frame=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;tk=performance.now();r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});
 const tick=()=>performance.now()-tk>14?frame():null;let ldP=.03;const loadTo=(p,t)=>{ldP=Math.max(ldP,p);$('ldBar').style.transform=`scaleX(${ldP})`;if(t)$('ldTxt').textContent=t};
+/* ---------- 畫質：手機預設省電，避免發燙或當掉 ---------- */
+const QKEY='stardust-rpg-quality';let qSet='auto';try{qSet=localStorage.getItem(QKEY)||'auto'}catch(e){}
+const PHONE=matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory||8)<=4,QUAL=['low','mid','high'].includes(qSet)?qSet:PHONE?'low':'mid',LITE=QUAL==='low',DPR=Math.min(devicePixelRatio||1,LITE?1.3:QUAL==='mid'?1.75:2);
 /* ---------- 3D 場景 ---------- */
 const wrap=$('game');
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:LITE?'low-power':'high-performance'});
+renderer.setPixelRatio(DPR);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;try{save()}catch(x){}$('crash').hidden=false});let lost=false;
 wrap.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9fd3f2);
-scene.fog=new THREE.Fog(0x9fd3f2,34,76);
+scene.fog=new THREE.Fog(0x9fd3f2,LITE?30:34,LITE?60:76);
 const camera=new THREE.PerspectiveCamera(40,1,.1,200);
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -342,7 +395,7 @@ function precompile(objs,sc=scene,cam=camera){const own=Object.prototype.hasOwnP
 async function compiled(a,b){const t0=performance.now(),n=pend.size||1;if(!KHR)for(const p of pend){await frame();GLX.getProgramParameter(p,GLX.LINK_STATUS);pend.delete(p);loadTo(a+(b-a)*(1-pend.size/n))}while(KHR&&pend.size&&performance.now()-t0<25000){for(const p of pend)if(GLX.getProgramParameter(p,KHR.COMPLETION_STATUS_KHR))pend.delete(p);loadTo(a+(b-a)*(1-pend.size/n));if(pend.size)await frame()}}
 
 const mats={};
-const M=(c,basic)=>{const k=c+(basic?'b':'l');return mats[k]||(mats[k]=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}))};
+const M=(c,basic)=>{const k=c+(basic?'b':'l');return mats[k]||((mats[k]=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c})).keep=1,mats[k])};
 const mesh=(g,c,basic)=>new THREE.Mesh(g,M(c,basic));
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
@@ -384,8 +437,8 @@ const groundCanvas=(()=>{
 /* ---------- 街景與碰撞 ---------- */
 const colliders=[];
 const free=(x,z,m)=>Math.abs(x-pathX(z))>3.6&&!(Math.abs(x)<TW+3&&z>35)&&!(Math.abs(x)<11.5&&z>13)&&Math.hypot(x,z+58)>14.5&&Math.hypot(x,z-ARENA)>16.5&&colliders.every(c=>Math.hypot(c.x-x,c.z-z)>c.r+m);
-K3.FOGR.value.set(34,76);
-const PLOTS=[[-21.5,52.2],[-34.6,51.6],[21.5,51.4],[35,53.2]];let wn=0;const WORLD=await K3.buildWorld(scene,renderer,{pathX,srand,colliders,plots:PLOTS,tick:()=>{loadTo(.08+.27*Math.min(1,++wn/80));return tick()},layout(tree,rockDeco,ext){
+K3.FOGR.value.set(LITE?30:34,LITE?60:76);
+const PLOTS=[[-21.5,52.2],[-34.6,51.6],[21.5,51.4],[35,53.2]];let wn=0;const WORLD=await K3.buildWorld(scene,renderer,{pathX,srand,colliders,plots:PLOTS,lite:LITE,tick:()=>{loadTo(.08+.27*Math.min(1,++wn/80));return tick()},layout(tree,rockDeco,ext){
   const scatter=(n,z0,z1,fn,m=2.5)=>{let k=0,tries=0;while(k<n&&tries++<n*40){const x=srand()*84-42,z=z0+srand()*(z1-z0);if(free(x,z,m)){fn(x,z);k++}}};
   scatter(26,12,34,(x,z)=>tree(x,z,'round',.8+srand()*.5));
   scatter(26,-18,8,(x,z)=>rockDeco(x,z,.6+srand()*.9),2);
@@ -402,20 +455,21 @@ const PLOTS=[[-21.5,52.2],[-34.6,51.6],[21.5,51.4],[35,53.2]];let wn=0;const WOR
 const barrier=new THREE.Mesh(new THREE.PlaneGeometry(7.2,4.4),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{tm:K3.TM},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float tm;void main(){float w=sin(v.y*22.-tm*3.+sin(v.x*9.+tm)*1.6)*.5+.5;float e=smoothstep(0.,.12,v.x)*smoothstep(1.,.88,v.x);gl_FragColor=vec4(mix(vec3(.35,.75,1.),vec3(.9,.98,1.),w),(.30+.35*w)*e);}'}));barrier.position.set(pathX(-74),2.2,-74.5);scene.add(barrier);
 scene.background=K3.FOGC.value;const fogTo=new THREE.Color(0x9fd3f2),SKY=new THREE.Color(0x9fd3f2);
 /* ---------- 3D 角色 ---------- */
-const HL=.5,ACT={};
+const HL=LITE?.4:.5,NL=LITE?.3:.42,ACT={};
 const dropActor=a=>{a.hero.parent&&a.hero.parent.remove(a.hero);if(a.trail){scene.remove(a.trail);a.trail.geometry.dispose()}a.hero.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})};
-function wearLook(first){const a=K3.geared(S.cls,S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:.5});if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();a.faces(t=>renderer.initTexture(t));if(!first)NET.send({t:'look',look:NET.lookOf()})}
-function hero3d(cls){const a=ACT[cls]||(ACT[cls]=K3.human(cls,{LOD:cls in CLASSES?HL:.42,scale:.375,ow:.013,det:.3,res:.5})),g=new THREE.Group();g.rotation.order='YXZ';g.add(a.hero);if(a.trail)scene.add(a.trail);if(cls in CLASSES)a.xray();const b=blob(.75);g.add(b);return{g,p:null,k3:a,b}}
+function wearLook(first){const a=K3.geared(S.cls,S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:.5},S.job);if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();a.faces(t=>renderer.initTexture(t));if(!first)NET.send({t:'look',look:NET.lookOf()})}
+function hero3d(cls){const a=ACT[cls]||(ACT[cls]=K3.human(cls,{LOD:cls in CLASSES?HL:NL,scale:.375,ow:.013,det:.3,res:LITE?.375:.5})),g=new THREE.Group();g.rotation.order='YXZ';g.add(a.hero);if(a.trail)scene.add(a.trail);if(cls in CLASSES)a.xray();const b=blob(.75);g.add(b);return{g,p:null,k3:a,b}}
 
 /* ---------- 狀態 ---------- */
 let S=null,D=null,P=null,mode='title',now=0,shake=0,curZone='',sel='sword';
 const mons=[],npcs=[],drops=[],projs=[],fxs=[],floats=[],pickables=[];
 const labels=$('labels');
-function newSave(cls,name){const c=CLASSES[cls];return{v:1,cls,name,lv:1,exp:0,stats:{...c.stat},pts:0,skp:0,skills:{[c.skills[0]]:1,[c.skills[1]]:0},hp:9999,sp:9999,gold:50,inv:[{id:'potion',n:6}],eq:{weapon:'w1'+c.k,armor:'cloth',head:null},pos:[0,43],boss:0,dragon:0,zones:{},q:{a:{},d:{}}}}
+function newSave(cls,name){const c=CLASSES[cls];return{v:1,cls,name,lv:1,exp:0,stats:{...c.stat},pts:0,skp:0,skills:Object.fromEntries(c.skills.map((k,i)=>[k,i?0:1])),hp:9999,sp:9999,gold:50,inv:[{id:'potion',n:6}],eq:{weapon:'w1'+c.k,armor:'cloth',head:null},pos:[0,43],boss:0,dragon:0,job:0,zones:{},q:{a:{},d:{}}}}
 function calc(){const c=CLASSES[S.cls],st=S.stats,w=ITEMS[S.eq.weapon]||{},a=ITEMS[S.eq.armor]||{},h=ITEMS[S.eq.head]||{};
-  return{maxhp:Math.round(c.hp+S.lv*c.hpL+st.vit*8+(a.hp||0)+(h.hp||0)),maxsp:Math.round(c.sp+S.lv*c.spL+st.int*4),
-    atk:Math.round((w.atk||0)+(S.cls==='archer'?st.dex*2+st.str*.5:st.str*2+st.dex*.5)+S.lv),matk:Math.round((w.matk||0)+st.int*3+S.lv),
-    def:Math.round((a.def||0)+(h.def||0)+st.vit*.5),aspd:Math.max(.42,1.5-st.agi*.022),hit:Math.min(.98,.8+st.dex*.008),flee:Math.min(.5,st.agi*.01),crit:Math.min(.4,.03+st.agi*.004),spd:4.6+st.agi*.03}}
+  const J=S.job?1.12:1,bf=id=>P&&P.bf&&P.bf[id]>now,B=(bf('bless')?1.2:1)*(bf('focus')?1.25:1);
+  return{maxhp:Math.round((S.job?1.18:1)*(c.hp+S.lv*c.hpL+st.vit*8)+(a.hp||0)+(h.hp||0)),maxsp:Math.round((S.job?1.2:1)*(c.sp+S.lv*c.spL+st.int*4)),
+    atk:Math.round(J*B*((w.atk||0)+(S.cls==='archer'?st.dex*2+st.str*.5:S.cls==='thief'?st.str*1.7+st.agi*.5+st.dex*.3:st.str*2+st.dex*.5)+S.lv)),matk:Math.round(J*B*((w.matk||0)+st.int*3+S.lv)),
+    def:Math.round(J*((a.def||0)+(h.def||0)+st.vit*.5)),aspd:Math.max(.42,(S.cls==='thief'?1.3:S.cls==='monk'?1.4:1.5)-st.agi*.022)*(bf('haste')?.62:1),hit:Math.min(.98,.8+st.dex*.008),flee:Math.min(.6,st.agi*.01+(bf('veil')?.15:0)),crit:Math.min(.8,Math.min(.4,.03+st.agi*(S.cls==='thief'?.007:.004))+(bf('veil')?.35:0)),spd:4.6+st.agi*.03}}
 function recalc(){D=calc();S.hp=Math.min(S.hp,D.maxhp);S.sp=Math.min(S.sp,D.maxsp)}
 const count=id=>(S.inv.find(i=>i.id===id)||{n:0}).n;
 function addItem(id,n=1){const s=S.inv.find(i=>i.id===id);s?s.n+=n:S.inv.push({id,n})}
@@ -446,14 +500,18 @@ function makeNpc(kind,x,z,name,r=0){const h=hero3d(kind);h.g.position.set(x,0,z)
 loadTo(.36,'角色正在集合…');await frame();
 makeNpc('heal',-5,52,'治療師 莉娜');
 await frame();makeNpc('shop',5,52,'道具商 老馬');
-for(const[k,x,z,n,r]of[['capt',6.2,40.9,'守衛隊長 葛蘭'],['weap',-25.5,47.2,'武器商 凱爾'],['smith',-34.1,45.6,'鐵匠 巴隆',.9],['guild',25.5,47.2,'公會櫃台 艾琳'],['armo',34.2,47.4,'防具商 蘿莎'],['schol',-25,53.2,'學者 伊文'],['mia',23.2,53.6,'小女孩 米亞']]){loadTo(ldP+.004);await frame();makeNpc(k,x,z,n,r)}
+for(const[k,x,z,n,r]of[['capt',6.2,40.9,'守衛隊長 葛蘭'],['weap',-25.5,47.2,'武器商 凱爾'],['smith',-34.1,45.6,'鐵匠 巴隆',.9],['guild',25.5,47.2,'公會櫃台 艾琳'],['armo',34.2,47.4,'防具商 蘿莎'],['schol',-25,53.2,'學者 伊文'],['mia',23.2,53.6,'小女孩 米亞'],['sage',-2.6,57.2,'轉職導師 奧菲']]){loadTo(ldP+.004);await frame();makeNpc(k,x,z,n,r)}
 
 /* 標題畫面角色 */
 const heroes=new THREE.Group();scene.add(heroes);const heroMap={};
-for(const[i,k]of['sword','mage','archer'].entries()){await frame();loadTo(.4+i*.05);const h=hero3d(k);h.g.position.set((i-1)*1.9,0,i===1?33.4:34);h.g.rotation.y=PI;heroes.add(h.g);heroMap[k]=h}
+const HPOS={sword:[-1.75,33.6],mage:[0,33.1],archer:[1.75,33.6],thief:[-2.7,35.3],priest:[-.9,35.1],monk:[.95,35.1]};
+function dropHero(k){const h=heroMap[k];if(!h)return;heroes.remove(h.g);dropActor(h.k3);delete heroMap[k];delete ACT[k]}
+/* 手機只做選到的那一位，電腦才六位都站出來；進遊戲後全部收掉 */
+async function showHeroes(){const ks=LITE?[sel]:Object.keys(CLASSES);for(const k in heroMap)if(!ks.includes(k))dropHero(k);for(const k of ks){if(heroMap[k])continue;const h=hero3d(k),q=LITE?[0,33.6]:HPOS[k];h.g.position.set(q[0],0,q[1]);h.g.rotation.y=PI;heroes.add(h.g);heroMap[k]=h;h.k3.faces(t=>renderer.initTexture(t));await frame();if(mode!=='title'){dropHero(k);return}}}
+{const ks=LITE?[sel]:Object.keys(CLASSES);for(const[i,k]of ks.entries()){await frame();loadTo(.4+i*.025);const h=hero3d(k),q=LITE?[0,33.6]:HPOS[k];h.g.position.set(q[0],0,q[1]);h.g.rotation.y=PI;heroes.add(h.g);heroMap[k]=h}}
 
 /* ---------- 怪物 ---------- */
-function makeMon(id){const d=MONS[id],B=K3.mob(id,{LOD:d.boss?.7:.6,scale:.375,ow:d.boss?.022:.015,det:.4}),g=new THREE.Group();g.add(B.hero);B.hero.visible=false;g.add(blob(d.r*1.15));
+function makeMon(id){const d=MONS[id],B=K3.mob(id,{LOD:(d.boss?.7:.6)*(LITE?.78:1),scale:.375,ow:d.boss?.022:.015,det:.4}),g=new THREE.Group();g.add(B.hero);B.hero.visible=false;g.add(blob(d.r*1.15));
   const hit=at(new THREE.Mesh(new THREE.CylinderGeometry(d.r+.5,d.r+.5,d.boss?6:d.h,8),M(0xffffff)),0,(d.boss?6:d.h)/2,0);hit.visible=false;g.add(hit);
   const m={id,d,g,B,hit,hp:d.hp,dead:false,state:'idle',chasing:false,atkT:1,wanderT:rnd(1,4),dest:null,home:{x:0,z:0},respawnT:0,hurtT:0,lunge:0,phase:Math.random()*6,slamT:6,fade:0};
   hit.userData.mon=m;pickables.push(hit);
@@ -470,6 +528,7 @@ function nearestMon(r){let best=null,bd=r;const p=P.g.position;for(const m of mo
 /*AUDIO*/
 /*NET*/
 /*TOWN*/
+/*JOBS*/
 /* ---------- 戰鬥 ---------- */
 function aggro(m,who){if(!m.chasing||m.tgt==null){m.tgt=who==null?NET.id:who}if(!m.chasing){m.chasing=true;m.state='idle'}}
 function dealDamage(m,base,o={}){if(m.dead)return;let d=base*rnd(.9,1.1),crit=false;const h=m.d.h*(m.d.boss?.75:.8);
@@ -487,11 +546,11 @@ function reward(m){QS.kill(m.id);BOT.kill();const p=m.g.position,gold=Math.round
 function gainExp(n,from){S.exp+=n;if(from)log(`擊敗${from}，獲得 ${n} 經驗`);let up=false;while(S.lv<99&&S.exp>=need(S.lv)){S.exp-=need(S.lv);S.lv++;S.pts+=4;S.skp++;up=true}
   if(up){recalc();S.hp=D.maxhp;S.sp=D.maxsp;levelFx();log(`升級了！現在是 Lv ${S.lv}，獲得素質點與技能點`,'gold');if(S.lv===5)log(`第二個技能「${SKILLS[CLASSES[S.cls].skills[1]].name}」可以學了，打開「技能」吧`,'gold')}}
 function spawnDrop(id,p){const m=K3.bag(ITEMS[id].col);const x=p.x+rnd(-1,1),z=p.z+rnd(-1,1);m.position.set(x,.3,z);scene.add(m);const l=document.createElement('div');l.className='dlbl';l.textContent=ITEMS[id].name;l.style.display='none';labels.appendChild(l);drops.push({id,m,x,z,l,t:0})}
-function dropGone(i){const d=drops[i];scene.remove(d.m);d.l.remove();drops.splice(i,1)}
+function dropGone(i){const d=drops[i];scene.remove(d.m);d.m.traverse(o=>o.isInstancedMesh&&o.dispose());d.l.remove();drops.splice(i,1)}
 function hurtPlayer(raw,m,noFlee){if(S.hp<=0)return;P.lastHit=now;P.sit=false;const pp=P.g.position;
   if(!P.target&&!P.dest&&!P.pending&&m&&!m.dead)P.target=m;
   if(!noFlee&&Math.random()<D.flee){fText(pp,'閃避','miss',2.4);return}
-  const d=Math.max(1,Math.round(raw*rnd(.85,1.15)-D.def*.8));S.hp-=d;P.k3.hit();AU.fx('hurt');fText(pp,String(d),'hurt',2.4);flash();if(S.hp<=0){S.hp=0;die()}}
+  const d=Math.max(1,Math.round((raw*rnd(.85,1.15)-D.def*.8)*(hasBuff('guard')?.6:1)));S.hp-=d;P.k3.hit();AU.fx('hurt');fText(pp,String(d),'hurt',2.4);flash();if(S.hp<=0){S.hp=0;die()}}
 function die(){AU.fx('die');P.target=null;P.dest=null;P.pending=null;const lose=Math.floor(need(S.lv)*.05);S.exp=Math.max(0,S.exp-lose);P.g.rotation.set(-PI/2,2.0,0);P.g.position.y=.3;P.b.visible=false;
   $('deadTxt').textContent=lose?`損失了 ${lose} 點經驗值`:'還好沒有損失經驗值';$('dead').hidden=false;log('你倒下了……','warn')}
 function revive(){S.hp=Math.round(D.maxhp*.5);S.sp=Math.round(D.maxsp*.5);P.g.rotation.set(0,0,0);P.b.visible=true;P.g.position.set(0,0,43);$('dead').hidden=true;camSnap();save()}
@@ -505,21 +564,23 @@ function slamAt(m,pts,k){m.B.swing(1);AU.fx(m.id==='dragon'?'roar':'warn');log(k
     if(k==='fire'){const b=mesh(geo.spark,0xff7a2f,true);b.scale.setScalar(.6);fx(b,1.1,(o,q)=>{o.position.set(x+(1-q)*3,.5+(1-q)*(1-q)*16,z-(1-q)*3)})}});
   setTimeout(()=>{if(m.dead||!S)return;AU.fx('boom');shake=.45;const pp=P.g.position;let hit=false;pts.forEach(([x,z,r])=>{ringFx(x,z,r+1,0xffb347,.5);burst(x,.5,z,k==='fire'?0xff7a2f:0x8a6a42,pts.length>3?8:18,.22);if(Math.hypot(pp.x-x,pp.z-z)<r)hit=true});if(hit&&S.hp>0)hurtPlayer(m.d.atk*(k==='fire'?1.4:1.7),m,true)},1100)}
 function face(t,g=P.g){const p=g.position;g.rotation.y=Math.atan2(t.x-p.x,t.z-p.z)}
-function shoot(kind,t,onHit,who=P){AU.fx(kind);let m;if(kind==='arrow')m=mesh(geo.arrow,0x8a6a42);else{m=mesh(geo.spark,kind==='bolt'?0xb08cff:0xff7a2f,true);m.scale.setScalar(kind==='bolt'?.22:.4)}
+function shoot(kind,t,onHit,who=P){AU.fx(kind==='holy'?'bolt':kind);let m;if(kind==='arrow')m=mesh(geo.arrow,0x8a6a42);else{m=mesh(geo.spark,kind==='bolt'?0xb08cff:kind==='holy'?0xfff0a8:0xff7a2f,true);m.scale.setScalar(kind==='fire'?.4:.24)}
   who.k3.B.sword.getWorldPosition(m.position);if(kind!=='arrow')m.position.y+=.75;scene.add(m);projs.push({m,t,onHit,spd:kind==='fire'?15:24,kind})}
 function basicAttack(t){const k=CLASSES[S.cls].basic;P.k3.swing();NET.send({t:'a',i:NET.idx(t),k:k==='melee'?0:k});if(k==='melee')AU.fx('swing');
   if(k==='melee'){dealDamage(t,D.atk);const p=t.g.position;burst(p.x,t.d.h*.5,p.z,0xffffff,5,.08)}
   else if(k==='arrow')shoot('arrow',t,()=>dealDamage(t,D.atk));
-  else shoot('bolt',t,()=>dealDamage(t,D.matk*.9,{magic:1}))}
+  else shoot(k,t,()=>dealDamage(t,D.matk*.9,{magic:1}))}
 function useSkill(i){if(!S||S.hp<=0)return;const id=CLASSES[S.cls].skills[i],lv=S.skills[id]||0,sk=SKILLS[id];
+  if(sk.job&&!S.job)return;
   if(!lv){log(sk.need&&S.lv<sk.need?`${sk.name}需要 Lv ${sk.need} 才能學`:`還沒學會${sk.name}，打開「技能」學習`,'warn');return}
   if(P.cds[id]>0)return;if(S.sp<sk.sp+lv-1){log('SP 不足','warn');return}
-  if(sk.type==='self'){doSkill(id,null);return}
+  if(sk.type==='self'||sk.type==='buff'||sk.type==='heal'){doSkill(id,null);return}
   const t=P.target&&!P.target.dead?P.target:nearestMon(14);if(!t){log('附近沒有目標','warn');return}
   P.target=t;P.pending=id;P.dest=null}
-function doSkill(id,t){const sk=SKILLS[id],lv=S.skills[id],mult=sk.mult+(lv-1)*sk.per,cost=sk.sp+lv-1;if(S.sp<cost){log('SP 不足','warn');return}
-  S.sp-=cost;P.cds[id]=sk.cd;P.k3.swing();NET.send({t:'a',i:t?NET.idx(t):-1,sk:id,k:{fireball:'fire',double:'arrow'}[id]||0});AU.fx({bash:'swing',whirl:'whirl',thunder:'thunder',rain:'rain'}[id]||'');const pp=P.g.position;fText(pp,sk.name+'！','skill',2.9);
-  if(id==='bash'){dealDamage(t,D.atk*mult,{skill:1});const p=t.g.position;burst(p.x,t.d.h*.5,p.z,0xffd23f,12,.14)}
+function doSkill(id,t){const sk=SKILLS[id],lv=S.skills[id],mult=(sk.mult||0)+(lv-1)*(sk.per||0),cost=sk.sp+lv-1;if(S.sp<cost){log('SP 不足','warn');return}
+  S.sp-=cost;P.cds[id]=sk.cd;P.sit=false;P.k3.swing();NET.send({t:'a',i:t?NET.idx(t):-1,sk:id,k:{fireball:'fire',double:'arrow',snipe:'arrow',holy:'holy'}[id]||0,v:sk.v?sk.v(lv):0});AU.fx({bash:'swing',whirl:'whirl',thunder:'thunder',rain:'rain',stab:'swing',combo:'swing',shadow:'whirl',dragon:'crit',fan:'whirl',quake:'boom',holyblade:'crit',judge:'thunder',nova:'warp',healing:'heal'}[id]||(sk.type==='buff'?'join':''));const pp=P.g.position;fText(pp,sk.name+'！','skill',2.9);
+  if(jobSkill(id,t,sk,mult)){}
+  else if(id==='bash'){dealDamage(t,D.atk*mult,{skill:1});const p=t.g.position;burst(p.x,t.d.h*.5,p.z,0xffd23f,12,.14)}
   else if(id==='whirl'){P.spin=.4;ringFx(pp.x,pp.z,sk.radius,0xbfe3ff,.45);monsIn(pp,sk.radius).forEach(m=>dealDamage(m,D.atk*mult,{skill:1}))}
   else if(id==='fireball')shoot('fire',t,()=>{AU.fx('boom');const c=t.g.position.clone();burst(c.x,1,c.z,0xff7a2f,14,.2);ringFx(c.x,c.z,2.5,0xff9a3c,.4);dealDamage(t,D.matk*mult,{magic:1});monsIn(c,2.5).forEach(m=>{if(m!==t)dealDamage(m,D.matk*mult*.5,{magic:1})})});
   else if(id==='thunder'){const c=t.g.position.clone();ringFx(c.x,c.z,sk.radius,0xffe66d,.7);for(let i=0;i<5;i++)setTimeout(()=>boltFx(c.x+rnd(-2.5,2.5),c.z+rnd(-2.5,2.5)),i*80);setTimeout(()=>monsIn(c,sk.radius).forEach(m=>dealDamage(m,D.matk*mult,{magic:1})),320)}
@@ -578,7 +639,7 @@ function updPlayer(dt){const pos=P.g.position;for(const k in P.cds)P.cds[k]=Math
   if(moving)P.walk+=dt*11;
   if(P.spin>0){P.spin-=dt;P.g.rotation.y+=dt*26}
   P.swing=0;P.k3.update(dt,P.spin>0?'spin':moving?'run':P.sit?'sit':'idle',D.spd/6.2,.36);
-  P.regT+=dt;if(P.regT>=1){P.regT=0;if(P.sit){S.hp=Math.min(D.maxhp,S.hp+Math.ceil(D.maxhp*.06+S.stats.vit*.3));S.sp=Math.min(D.maxsp,S.sp+Math.ceil(D.maxsp*.07))}const town=inTown(pos.x,pos.z),idle=now-P.lastHit>6;
+  P.regT+=dt;if(P.regT>=1){P.regT=0;if(hasBuff('bless')||hasBuff('focus'))S.hp=Math.min(D.maxhp,S.hp+Math.ceil(D.maxhp*.02));if(P.sit){S.hp=Math.min(D.maxhp,S.hp+Math.ceil(D.maxhp*.06+S.stats.vit*.3));S.sp=Math.min(D.maxsp,S.sp+Math.ceil(D.maxsp*.07))}const town=inTown(pos.x,pos.z),idle=now-P.lastHit>6;
     if(town||idle)S.hp=Math.min(D.maxhp,S.hp+Math.ceil(D.maxhp*(town?.06:.015)+S.stats.vit*.2));S.sp=Math.min(D.maxsp,S.sp+Math.ceil(D.maxsp*(town?.06:.02)+S.stats.int*.15))}
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(Math.hypot(d.x-pos.x,d.z-pos.z)<1.5){addItem(d.id);AU.fx('item');log(`撿到 ${ITEMS[d.id].name}`,'item');dropGone(i)}}
   destRing.visible=!!P.dest;if(P.dest){destRing.position.set(P.dest.x,.08,P.dest.z);destRing.scale.setScalar(.5+Math.sin(now*8)*.08)}
@@ -597,13 +658,14 @@ function updMons(dt){if(!NET.host){NET.follow(dt);return}const F=NET.foes(),ok=F
         if(m.d.boss){m.slamT-=dt;if(m.slamT<=0){m.slamT=m.id==='dragon'?5.5:7;bossSlam(m)}}}}
     if(m.state==='return'){tx=m.home.x;tz=m.home.z;spd*=1.4;if(dh<.6){m.state='idle';m.hp=m.d.hp;m.by=null}}
     else if(!m.chasing){m.wanderT-=dt;if(m.wanderT<=0){m.wanderT=rnd(3,7);if(!m.d.boss)m.dest=[m.home.x+rnd(-5,5),m.home.z+rnd(-5,5)]}if(m.dest){tx=m.dest[0];tz=m.dest[1];spd*=.45}}
-    if(tx!==null){const ex=tx-pos.x,ez=tz-pos.z,l=Math.hypot(ex,ez);if(l>.1){const st=Math.min(l,spd*dt),nx=pos.x+ex/l*st,nz=pos.z+ez/l*st;if(!inTown(nx,nz)){pos.x=clamp(nx,-43,43);pos.z=clamp(nz,ZN,64)}g.rotation.y=Math.atan2(ex,ez);moving=true}else if(m.dest)m.dest=null}
+    if(tx!==null){const ex=tx-pos.x,ez=tz-pos.z,l=Math.hypot(ex,ez);if(l>.1){const st=Math.min(l,spd*dt*(m.slow>now?.35:1)),nx=pos.x+ex/l*st,nz=pos.z+ez/l*st;if(!inTown(nx,nz)){pos.x=clamp(nx,-43,43);pos.z=clamp(nz,ZN,64)}g.rotation.y=Math.atan2(ex,ez);moving=true}else if(m.dest)m.dest=null}
     m.hurtT-=dt;showMon(m,dt,moving)}}
 function updProj(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i],m=p.m,t=p.t,tp=t.g.position;tmp.set(tp.x,t.d.h*(t.d.boss?.5:.45),tp.z);
   const dx=tmp.x-m.position.x,dy=tmp.y-m.position.y,dz=tmp.z-m.position.z,l=Math.hypot(dx,dy,dz),st=p.spd*dt;
   if(t.dead||l<=st+.2||(p.age=(p.age||0)+dt)>4){scene.remove(m);projs.splice(i,1);if(!t.dead)p.onHit();continue}
   m.position.x+=dx/l*st;m.position.y+=dy/l*st;m.position.z+=dz/l*st;if(p.kind==='arrow')m.lookAt(tmp);if(p.kind==='fire'&&Math.random()<.5)burst(m.position.x,m.position.y,m.position.z,0xffb347,2,.08)}}
-function updFx(dt){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd&&f.upd(f.obj,k);if(f.t>=f.life){scene.remove(f.obj);fxs.splice(i,1)}}
+const freeObj=o=>o.traverse(c=>{if(!c.isMesh)return;if(!Object.values(geo).includes(c.geometry))c.geometry.dispose();if(!c.material.keep)c.material.dispose()});
+function updFx(dt){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=Math.min(1,f.t/f.life);f.upd&&f.upd(f.obj,k);if(f.t>=f.life){scene.remove(f.obj);freeObj(f.obj);fxs.splice(i,1)}}
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;d.m.rotation.y+=dt*2;d.m.position.y=.12+Math.abs(Math.sin(d.t*3))*.12;if(d.t>90)dropGone(i)}
   for(const n of npcs){n.ph+=dt;n.mark.rotation.y+=dt*2;n.mark.position.y=3.35+Math.sin(n.ph*2)*.1;n.k3.hero.visible=dist(camera.position,n.g.position)<40&&WORLD.seen(n.g.position,1.4,2.2);if(n.k3.hero.visible)n.k3.update(dt,'idle',1,.36)}}
 const camB=new THREE.Vector3(),camP=new THREE.Vector3();function updCam(dt){const bt=P.target&&!P.target.dead&&P.target.d.boss&&S.hp>0;tmp.set(0,0,0);if(bt)tmp.copy(P.target.g.position).sub(P.g.position).multiplyScalar(.5).setLength(Math.min(5.5,tmp.length()));camB.lerp(tmp,1-Math.pow(.05,dt));const p=camP.copy(P.g.position).add(camB),o=camOff[bt?'far':zoom],k=camK()*(bt?1.12:1);tmp.set(p.x+o.x*k,o.y*k,p.z+o.z*k);camera.position.lerp(tmp,1-Math.pow(.002,dt));
@@ -622,16 +684,16 @@ function updLabels(dt){
 
 /* ---------- HUD ---------- */
 const H={};['hName','hClass','hLv','hpBar','hpTxt','spBar','spTxt','xpBar','xpTxt','hGold','tbar','tName','tHp','ptsDot','skpDot','hpCnt','spCnt','zoneName'].forEach(k=>H[k]=$(k));
-const skBtn=[$('sk0'),$('sk1')];
-function setupSkillBtns(){CLASSES[S.cls].skills.forEach((id,i)=>{skBtn[i].querySelector('span').textContent=SKILLS[id].name})}
-function updHud(){H.hName.textContent=S.name;H.hClass.textContent=CLASSES[S.cls].name;H.hLv.textContent='Lv '+S.lv;
+const skBtn=[$('sk0'),$('sk1'),$('sk2'),$('sk3')];
+function setupSkillBtns(){CLASSES[S.cls].skills.forEach((id,i)=>{skBtn[i].querySelector('span').textContent=SKILLS[id].name.length>3?SKILLS[id].name.slice(0,2)+'\n'+SKILLS[id].name.slice(2):SKILLS[id].name;skBtn[i].hidden=!!SKILLS[id].job&&!S.job})}
+function updHud(){H.hName.textContent=S.name;H.hClass.textContent=clsName(S.cls,S.job);H.hLv.textContent='Lv '+S.lv;
   H.hpBar.style.width=(S.hp/D.maxhp*100)+'%';H.hpTxt.textContent=`${Math.ceil(S.hp)}/${D.maxhp}`;
   H.spBar.style.width=(S.sp/D.maxsp*100)+'%';H.spTxt.textContent=`${Math.ceil(S.sp)}/${D.maxsp}`;
   const xp=S.lv>=99?100:S.exp/need(S.lv)*100;H.xpBar.style.width=xp+'%';H.xpTxt.textContent=xp.toFixed(1)+'%';
   H.hGold.textContent=S.gold.toLocaleString();H.ptsDot.hidden=!S.pts;H.skpDot.hidden=!S.skp;
   const t=P.target;if(t&&!t.dead){H.tbar.hidden=false;H.tName.textContent=`${t.d.name} Lv${t.d.lv}`;H.tHp.style.width=(t.hp/t.d.hp*100)+'%'}else H.tbar.hidden=true;
   CLASSES[S.cls].skills.forEach((id,i)=>{const sk=SKILLS[id],lv=S.skills[id]||0,b=skBtn[i];b.classList.toggle('off',!lv||S.sp<sk.sp+lv-1);
-    b.querySelector('em').textContent=lv?`SP ${sk.sp+lv-1}`:`Lv${sk.need||1} 解鎖`;b.querySelector('.cd').style.height=(lv?(P.cds[id]||0)/sk.cd*100:0)+'%'});
+    b.querySelector('em').textContent=lv?`SP ${sk.sp+lv-1}`:S.lv>=(sk.need||1)?'還沒學':`Lv${sk.need} 解鎖`;b.querySelector('.cd').style.height=(lv?(P.cds[id]||0)/sk.cd*100:0)+'%'});
   const hpN=count('potion')+count('hipotion')+count('xpotion');H.hpCnt.textContent=hpN;H.spCnt.textContent=count('bluepot');
   $('hpBtn').classList.toggle('off',!hpN);$('spBtn').classList.toggle('off',!count('bluepot'))}
 const mini=$('mini'),mg=mini.getContext('2d');let miniBase=null;
@@ -647,12 +709,12 @@ let tab='stat',shopTab='buy',dlgKind='';
 function openSheet(t){tab=t;renderSheet();$('sheet').hidden=false}
 function renderSheet(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));const el=$('sheetBody');
   if(tab==='stat'){const N={str:['STR','力量','近戰攻擊力'],agi:['AGI','敏捷','攻速、迴避、暴擊'],vit:['VIT','體力','HP、防禦、回復'],int:['INT','智力','魔法攻擊、SP'],dex:['DEX','靈巧','命中、弓箭攻擊']};
-    el.innerHTML=`<div class="pts">${esc(S.name)}・${CLASSES[S.cls].name}・Lv ${S.lv}<span>素質點 <b>${S.pts}</b></span></div>`+
+    el.innerHTML=`<div class="pts">${esc(S.name)}・${clsName(S.cls,S.job)}・Lv ${S.lv}<span>素質點 <b>${S.pts}</b></span></div>`+
       Object.keys(N).map(k=>`<div class="st"><b>${N[k][0]}</b><div>${N[k][1]}<small>${N[k][2]}</small></div><span class="v">${S.stats[k]}</span><div><button class="pl" data-st="${k}" data-n="1" ${S.pts&&S.stats[k]<99?'':'disabled'}>+1</button><button class="pl" data-st="${k}" data-n="5" ${S.pts>=5&&S.stats[k]<95?'':'disabled'}>+5</button></div></div>`).join('')+
       `<h3>能力值</h3><div class="der">${[['攻擊',D.atk],['魔攻',D.matk],['防禦',D.def],['攻速',(1/D.aspd).toFixed(2)+' 次/秒'],['命中',Math.round(D.hit*100)+'%'],['迴避',Math.round(D.flee*100)+'%'],['暴擊',Math.round(D.crit*100)+'%'],['擊敗頭目',(S.boss||0)+' 次']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`}
-  else if(tab==='skill'){el.innerHTML=`<div class="pts">技能點<b>${S.skp}</b></div>`+CLASSES[S.cls].skills.map(id=>{const sk=SKILLS[id],lv=S.skills[id]||0,mult=sk.mult+Math.max(0,lv-1)*sk.per,ok=S.skp>0&&lv<10&&S.lv>=(sk.need||1);
-      return`<div class="skr"><div><b>${sk.name}</b><span class="lv">Lv ${lv}/10</span><p>${sk.desc}。${Math.round(mult*100)}% ${sk.magic?'魔法':'物理'}傷害${sk.radius?'・範圍':''}・SP ${sk.sp+Math.max(0,lv-1)}・冷卻 ${sk.cd} 秒${sk.need&&S.lv<sk.need?`・需要 Lv ${sk.need}`:''}</p></div><button class="btn primary" data-learn="${id}" ${ok?'':'disabled'}>${lv?'升級':'學習'}</button></div>`}).join('')+
-      `<p class="empty">每升一級得到 1 技能點。技能按鈕在右下角，也可以按鍵盤 1、2。</p>`}
+  else if(tab==='skill'){el.innerHTML=`<div class="pts">技能點<b>${S.skp}</b></div>`+CLASSES[S.cls].skills.map(id=>{const sk=SKILLS[id],lv=S.skills[id]||0,mult=(sk.mult||0)+Math.max(0,lv-1)*(sk.per||0),bfs=sk.type==='buff',ok=S.skp>0&&lv<(bfs?1:10)&&S.lv>=(sk.need||1)&&(!sk.job||S.job);
+      return`<div class="skr"><div><b>${sk.name}</b><span class="lv">${bfs?(lv?'已學會':''):`Lv ${lv}/10`}</span><p>${sk.desc}。${sk.mult?`${Math.round(mult*100)}% ${sk.magic?'魔法':'物理'}傷害${sk.radius?'・範圍':''}・`:sk.v?`補 ${sk.v(Math.max(1,lv))} HP・`:''}SP ${sk.sp+Math.max(0,lv-1)}・冷卻 ${sk.cd} 秒${sk.need&&S.lv<sk.need?`・需要 Lv ${sk.need}`:''}</p></div>${sk.job&&!S.job?'<span class="lock">轉職後</span>':bfs&&lv?'':`<button class="btn primary" data-learn="${id}" ${ok?'':'disabled'}>${lv?'升級':'學習'}</button>`}</div>`}).join('')+
+      `<p class="empty">每升一級得到 1 技能點。技能按鈕在右下角，也可以按鍵盤 1 到 4。${S.job?'':`Lv 30 可以找鎮上的轉職導師奧菲，成為${CLASSES[S.cls].job}。`}</p>`}
   else if(tab==='set')el.innerHTML=setHtml();
   else if(tab==='quest')el.innerHTML=questTab();
   else{const eqRows=Object.keys(SLOT).map(s=>{const id=S.eq[s],it=id&&ITEMS[id];return`<div class="it"><span class="ic" style="background:${it?hex(it.col):'#e8e1cf'}"></span><div><b>${it?it.name:'（空）'}<em>${SLOT[s]}</em></b><small>${it?it.desc:''}</small></div><div class="acts">${it&&s!=='weapon'?`<button class="btn" data-uneq="${s}">卸下</button>`:''}</div></div>`}).join('');
@@ -660,7 +722,7 @@ function renderSheet(){document.querySelectorAll('#tabs button').forEach(b=>b.cl
       return`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>×${n}</em></b><small>${it.desc}</small></div><div class="acts">${act}</div></div>`}).join(''):'<p class="empty">背包是空的</p>';
     el.innerHTML=`<div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣</div><h3>裝備</h3>${eqRows}<h3>道具</h3>${inv}`}}
 const sldr=(k,t)=>`<label class="rng"><span>${t}</span><input type="range" min="0" max="100" step="5" value="${Math.round(AU.get(k)*100)}" data-vol="${k}"><output>${Math.round(AU.get(k)*100)}</output></label>`;
-const setHtml=()=>`<h3>聲音</h3>${sldr('m','音樂')}${sldr('s','音效')}<h3>存檔</h3><p class="empty">目前在第 ${slot+1} 個存檔欄，遊戲會自動存檔。存檔只留在這個瀏覽器裡，換手機或換網址前先匯出。</p><div class="row2"><button class="btn primary" data-act="export">匯出這個角色</button><button class="btn" data-act="title">存檔並回到標題</button></div><h3>鍵盤操作</h3><p class="empty">1、2 技能・Q 喝 HP・W 喝 SP・A 自動打怪・X 坐下・Z 切換視角・S 狀態・K 技能・I 背包・J 任務・Enter 聊天</p>`;
+const qBoot=qSet,setHtml=()=>`<h3>聲音</h3>${sldr('m','音樂')}${sldr('s','音效')}<h3>畫質</h3><div class="chips">${[['auto','自動'],['low','省電'],['mid','標準'],['high','精細']].map(([k,t])=>`<button class="chip${qSet===k?' on':''}" data-ql="${k}">${t}</button>`).join('')}</div><p class="empty">現在用的是「${{low:'省電',mid:'標準',high:'精細'}[QUAL]}」。手機自動用省電，比較不燙也比較穩。${qSet!==qBoot?'<b>新設定會在重新整理後生效。</b>':''}</p><h3>存檔</h3><p class="empty">目前在第 ${slot+1} 個存檔欄，遊戲會自動存檔。存檔只留在這個瀏覽器裡，換手機或換網址前先匯出。</p><div class="row2"><button class="btn primary" data-act="export">匯出這個角色</button><button class="btn" data-act="title">存檔並回到標題</button></div><h3>鍵盤操作</h3><p class="empty">1～4 技能・Q 喝 HP・W 喝 SP・A 自動打怪・X 坐下・Z 切換視角・S 狀態・K 技能・I 背包・J 任務・Enter 聊天</p>`;
 function openNpc(n){AU.fx('ui');dlgKind='npc';P.dest=null;P.sit=false;tk2={npc:n.kind};face(n.g.position);if(n.kind==='heal')renderHeal();else if(n.kind==='smith'){refMsg='';renderSmith()}else if(STOCK[n.kind]){shopNpc=n;shopTab='buy';renderShop()}else{dlgKind='talk';renderTalk()}$('dlg').hidden=false;$('dlgBody').scrollTop=0}
 let shopNpc=null;
 function renderHeal(){$('dlgTitle').textContent='治療師 莉娜';$('dlgBody').innerHTML=`<p class="say">「旅途辛苦了，${esc(S.name)}！讓我幫你恢復體力，順便把冒險紀錄記下來吧。」</p>
@@ -693,10 +755,11 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.ov').hidden=true}));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
 addEventListener('keydown',e=>{if(mode!=='game'||/INPUT|TEXTAREA/.test(e.target.tagName)||e.isComposing)return;if(e.key==='Enter'&&NET.on&&!e.target.closest('button')){e.preventDefault();$('chatBox').hidden=false;$('chatIn').focus();return}const k=e.key.toLowerCase();
-  if(k==='1')useSkill(0);else if(k==='2')useSkill(1);else if(k==='q')usePot('hp');else if(k==='w')usePot('sp');else if(k==='z')$('zoomBtn').click();
+  if(k>='1'&&k<='4')useSkill(+k-1);else if(k==='q')usePot('hp');else if(k==='w')usePot('sp');else if(k==='z')$('zoomBtn').click();
   else if(k==='escape')document.querySelectorAll('.ov').forEach(o=>o.hidden=true);else if(k==='s')openSheet('stat');else if(k==='k')openSheet('skill');else if(k==='i')openSheet('bag');else if(k==='j')openSheet('quest');else if(k==='a')BOT.quick();else if(k==='x')toggleSit()});
 $('sheetBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.st){const n=Math.min(+d.n,S.pts,99-S.stats[d.st]);S.stats[d.st]+=n;S.pts-=n;recalc()}
+  else if(d.ql){qSet=d.ql;try{localStorage.setItem(QKEY,qSet)}catch(x){}}
   else if(d.go){const n=npcs.find(e=>e.kind===d.go);BOT.stop();$('sheet').hidden=true;P.target=P.pending=P.dest=null;P.npcGo=n;log(`正在走去找${NPCN[d.go]}`);return}
   else if(d.hunt){BOT.start(d.hunt);return}
   else if(d.drop){if(b.dataset.ask){delete S.q.a[d.drop];log(`放棄了「${QM[d.drop].name}」`);QS.tick()}else{b.dataset.ask=1;b.textContent='確定？';return}}
@@ -730,7 +793,7 @@ function snapshot(){if(!S||!P)return null;S.pos=[+P.g.position.x.toFixed(2),+P.g
 function save(){const s=snapshot();if(s){s.t=Date.now();if(!store.set(slot,s)&&!save.w){save.w=1;log('這個瀏覽器不能存檔，離開前請先匯出角色','warn')}}}
 /* 匯入的資料一律檢查過才用 */
 function cleanSave(o){if(!o||typeof o!=='object'||!Object.prototype.hasOwnProperty.call(CLASSES,o.cls))return null;const n=(v,a,b,d=a)=>{v=Math.floor(+v);return Number.isFinite(v)?clamp(v,a,b):d},b=newSave(o.cls,String(o.name||'冒險者').slice(0,10)),has=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(ITEMS,k);
-  b.lv=n(o.lv,1,99);b.exp=n(o.exp,0,1e7);b.gold=n(o.gold,0,1e9);b.pts=n(o.pts,0,500);b.skp=n(o.skp,0,200);b.hp=n(o.hp,1,99999);b.sp=n(o.sp,0,99999);b.boss=n(o.boss,0,1e6);b.dragon=n(o.dragon,0,1e6);
+  b.lv=n(o.lv,1,99);b.exp=n(o.exp,0,1e7);b.gold=n(o.gold,0,1e9);b.pts=n(o.pts,0,500);b.skp=n(o.skp,0,200);b.hp=n(o.hp,1,99999);b.sp=n(o.sp,0,99999);b.boss=n(o.boss,0,1e6);b.dragon=n(o.dragon,0,1e6);b.job=o.job&&b.lv>=30?1:0;
   for(const k in b.stats)b.stats[k]=n((o.stats||{})[k],1,99,b.stats[k]);for(const k in b.skills)b.skills[k]=n((o.skills||{})[k],0,10,b.skills[k]);
   if(Array.isArray(o.inv)){const m={};o.inv.slice(0,200).forEach(e=>{if(e&&has(e.id))m[e.id]=clamp((m[e.id]||0)+n(e.n,1,9999),1,9999)});b.inv=Object.keys(m).map(id=>({id,n:m[id]}))}
   const e=o.eq||{};if(has(e.weapon)&&ITEMS[e.weapon].type==='weapon'&&ITEMS[e.weapon].cls===b.cls)b.eq.weapon=e.weapon;b.eq.armor=has(e.armor)&&ITEMS[e.armor].type==='armor'?e.armor:null;b.eq.head=has(e.head)&&ITEMS[e.head].type==='head'?e.head:null;
@@ -741,7 +804,7 @@ function saveFile(t,nm){try{const a=document.createElement('a');a.href=URL.creat
 function exportSave(s){if(!s)return;dlgKind='text';$('sheet').hidden=true;$('dlgTitle').textContent='匯出角色';$('dlgBody').innerHTML=`<p class="say">把這串代碼存好，到另一台裝置的標題畫面按「存檔 → 匯入」貼上，就能繼續玩 <b>${esc(s.name)}</b>。</p><label class="fld">存檔代碼<textarea id="codeBox" readonly></textarea></label><div class="row2"><button class="btn primary" data-act="copy">複製代碼</button><button class="btn" data-act="file" data-nm="${esc(s.name)}">存成文字檔</button></div>`;$('codeBox').value=encode(s);$('dlg').hidden=false}
 let slotAsk=-1;
 function openSlots(){slotAsk=-1;renderSlots()}
-function renderSlots(){dlgKind='slots';$('dlgTitle').textContent='存檔';$('dlgBody').innerHTML=store.all().map(({i,s})=>`<div class="skr"><div>${s?`<b>${esc(s.name)}</b><span class="lv">${CLASSES[s.cls].name} Lv ${+s.lv||1}</span><p>${(+s.gold||0).toLocaleString()} 金${s.t?'・'+new Date(+s.t||0).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</p>`:`<b>空的</b><span class="lv">第 ${i+1} 欄</span>`}</div><div class="row2">${s?`<button class="btn primary" data-act="load" data-i="${i}">繼續</button><button class="btn" data-act="exp" data-i="${i}">匯出</button><button class="btn" data-act="del" data-i="${i}">${slotAsk===i?'確定刪除？':'刪除'}</button>`:''}</div></div>`).join('')+`<div class="row2" style="margin-top:12px"><button class="btn primary" data-act="imp">匯入存檔代碼</button></div>`;$('dlg').hidden=false}
+function renderSlots(){dlgKind='slots';$('dlgTitle').textContent='存檔';$('dlgBody').innerHTML=store.all().map(({i,s})=>`<div class="skr"><div>${s?`<b>${esc(s.name)}</b><span class="lv">${clsName(s.cls,s.job)} Lv ${+s.lv||1}</span><p>${(+s.gold||0).toLocaleString()} 金${s.t?'・'+new Date(+s.t||0).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</p>`:`<b>空的</b><span class="lv">第 ${i+1} 欄</span>`}</div><div class="row2">${s?`<button class="btn primary" data-act="load" data-i="${i}">繼續</button><button class="btn" data-act="exp" data-i="${i}">匯出</button><button class="btn" data-act="del" data-i="${i}">${slotAsk===i?'確定刪除？':'刪除'}</button>`:''}</div></div>`).join('')+`<div class="row2" style="margin-top:12px"><button class="btn primary" data-act="imp">匯入存檔代碼</button></div>`;$('dlg').hidden=false}
 function slotAct(d){const i=+d.i;if(d.act==='load'){const s=store.get(i);if(s){$('dlg').hidden=true;slot=i;startGame(s)}}else if(d.act==='exp')exportSave(store.get(i));else if(d.act==='del'){if(slotAsk!==i){slotAsk=i;renderSlots()}else{store.del(i);slotAsk=-1;renderSlots();showTitle()}}
   else if(d.act==='imp'){dlgKind='text';$('dlgTitle').textContent='匯入存檔';$('dlgBody').innerHTML='<label class="fld">貼上存檔代碼<textarea id="codeBox" placeholder="SD1. 開頭的一長串文字"></textarea></label><div class="row2"><button class="btn primary" data-act="import">匯入</button></div>'}}
 function importCode(t){const s=decode(t);if(!s){note('代碼不正確，請確認有完整複製');return}const e=store.all().find(x=>!x.s);if(!e){note('五個存檔都滿了，先刪一個再匯入');openSlots();return}if(!store.set(e.i,s)){note('這個瀏覽器不能存檔');return}note(`已匯入 ${s.name}（Lv ${s.lv}）`);showTitle();openSlots()}
@@ -749,36 +812,40 @@ function startGame(s){
   const base=newSave(s.cls in CLASSES?s.cls:'sword',s.name||'冒險者');S=Object.assign(base,s);S.stats=Object.assign({},base.stats,s.stats);S.eq=Object.assign({},base.eq,s.eq);if(!S.zones||typeof S.zones!=='object')S.zones={};if(!S.q||typeof S.q!=='object')S.q={};S.q={a:{...S.q.a},d:{...S.q.d}};for(const k in S.q.a)if(!QM[k])delete S.q.a[k];QS.seen={};QS.last='-';
   CLASSES[S.cls].skills.forEach((id,i)=>{if(S.skills[id]==null)S.skills[id]=i?0:1});
   recalc();if(!(S.hp>0))S.hp=Math.round(D.maxhp*.5);if(!(S.sp>=0))S.sp=D.maxsp;S.hp=Math.min(S.hp,D.maxhp);S.sp=Math.min(S.sp,D.maxsp);
-  heroes.visible=false;const hg=new THREE.Group(),hb=blob(.75);hg.rotation.order='YXZ';hg.add(hb);const h={g:hg,b:hb};
-  P={g:h.g,k3:null,b:h.b,bubT:0,dest:null,target:null,pending:null,npcGo:null,atkT:0,potT:0,cds:{},swing:0,spin:0,lastHit:-99,walk:0,regT:0};
+  heroes.visible=false;for(const k in heroMap)dropHero(k);const hg=new THREE.Group(),hb=blob(.75);hg.rotation.order='YXZ';hg.add(hb);const h={g:hg,b:hb};
+  P={g:h.g,k3:null,bf:{},b:h.b,bubT:0,dest:null,target:null,pending:null,npcGo:null,atkT:0,potT:0,cds:{},swing:0,spin:0,lastHit:-99,walk:0,regT:0};
   const pos=Array.isArray(S.pos)?S.pos:[0,43];P.g.position.set(clamp(+pos[0]||0,-43,43),0,clamp(+pos[1]||43,S.boss?ZN:GATEZ,64));scene.add(P.g);wearLook(true);
   P.lbl=document.createElement('div');P.lbl.className='plbl';P.lbl.innerHTML='<span class="bub" style="display:none"></span><b></b>';P.lbl.querySelector('b').textContent=S.name;P.bub=P.lbl.querySelector('.bub');labels.appendChild(P.lbl);
   setupSkillBtns();mode='game';$('title').hidden=true;$('hud').hidden=false;camSnap();curZone='';mapT=9;{const z=zoneAt(P.g.position.x,P.g.position.z);K3.FOGC.value.setHex(FOGS[z]||0x9fd3f2)}
   log(`歡迎來到星屑大陸，${S.name}！`,'gold');if(S.lv<3)log('點地面移動、點怪物攻擊。先去找村門旁的守衛隊長葛蘭接任務吧。');save();NET.ui();if(NET.inv.room)NET.render()}
 function toTitle(){BOT.stop();NET.leave();for(const o of document.querySelectorAll('.ov'))o.hidden=true;$('dead').hidden=true;scene.remove(P.g);dropActor(P.k3);P.lbl.remove();while(drops.length)dropGone(0);projs.forEach(p=>scene.remove(p.m));projs.length=0;fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;P.target=null;mons.forEach(placeMon);for(const m of mons){m.lbl.style.display='none';m.B.hero.visible=false}
-  S=null;P=null;mode='title';heroes.visible=true;destRing.visible=tgtRing.visible=false;$('hud').hidden=true;K3.FOGC.value.copy(SKY);AU.play('town');showTitle()}
+  S=null;P=null;mode='title';heroes.visible=true;showHeroes();destRing.visible=tgtRing.visible=false;$('hud').hidden=true;K3.FOGC.value.copy(SKY);AU.play('town');showTitle()}
+function clsInfo(){const c=CLASSES[sel];$('cInfo').innerHTML=`<div><b>${c.name}</b> → ${c.job}<small>${c.desc}</small></div><div>${['體力','魔力','射程'].map((t,i)=>`<div class="meter">${t}<span>${[1,2,3,4,5].map(j=>`<i class="${j<=c.meter[i]?'f':''}"></i>`).join('')}</span></div>`).join('')}</div>`}
 function showTitle(){const L=store.all().filter(x=>x.s).sort((a,b)=>(+b.s.t||0)-(+a.s.t||0)),last=L[0];$('title').hidden=false;
-  $('cards').innerHTML=Object.keys(CLASSES).map(k=>{const c=CLASSES[k],ic={sword:'<path d="M35 5h8v8L24 32l-8-8z" fill="#dfe6ee"/><path d="M12 27l9 9-3 3-9-9z" fill="#d9a520"/><path d="M9 35l4 4-6 6-4-4z" fill="#8a6a42"/>',mage:'<rect x="22" y="15" width="4" height="30" rx="2" fill="#a0703a"/><circle cx="24" cy="11" r="8" fill="#b08cff"/><circle cx="21" cy="8" r="2.5" fill="#fff" opacity=".7"/>',archer:'<path d="M15 5Q42 24 15 43" stroke="#c99a5a" stroke-width="4" fill="none"/><path d="M15 5V43" stroke="#eee" stroke-width="1.5"/><path d="M8 24H40M34 19l6 5-6 5" stroke="#ddd" stroke-width="2.5" fill="none"/>'}[k];
-    return`<button class="card${k===sel?' on':''}" data-cls="${k}"><svg viewBox="0 0 48 48">${ic}</svg><b>${c.name}</b><p>${c.desc}</p>${['體力','魔力','射程'].map((t,i)=>`<div class="meter">${t}<span>${[1,2,3,4,5].map(j=>`<i class="${j<=c.meter[i]?'f':''}"></i>`).join('')}</span></div>`).join('')}</button>`}).join('');
-  const cb=$('contBtn');if(last){cb.hidden=false;cb.textContent=`繼續：${last.s.name}（${CLASSES[last.s.cls].name} Lv${last.s.lv}）`;cb.onclick=()=>{slot=last.i;startGame(store.get(last.i))}}else cb.hidden=true;
+  $('cards').innerHTML=Object.keys(CLASSES).map(k=>{const c=CLASSES[k],ic={sword:'<path d="M35 5h8v8L24 32l-8-8z" fill="#dfe6ee"/><path d="M12 27l9 9-3 3-9-9z" fill="#d9a520"/><path d="M9 35l4 4-6 6-4-4z" fill="#8a6a42"/>',mage:'<rect x="22" y="15" width="4" height="30" rx="2" fill="#a0703a"/><circle cx="24" cy="11" r="8" fill="#b08cff"/><circle cx="21" cy="8" r="2.5" fill="#fff" opacity=".7"/>',archer:'<path d="M15 5Q42 24 15 43" stroke="#c99a5a" stroke-width="4" fill="none"/><path d="M15 5V43" stroke="#eee" stroke-width="1.5"/><path d="M8 24H40M34 19l6 5-6 5" stroke="#ddd" stroke-width="2.5" fill="none"/>',thief:'<g transform="rotate(40 24 24)"><path d="M21 4h6l-3-3zM21 4h6v22h-6z" fill="#dfe6ee"/><path d="M16 26h16v4H16z" fill="#d9a520"/><path d="M22 30h4v12h-4z" fill="#8a4a5a"/></g><g transform="rotate(-40 24 24)"><path d="M21 4h6l-3-3zM21 4h6v22h-6z" fill="#c4cedb"/><path d="M16 26h16v4H16z" fill="#d9a520"/><path d="M22 30h4v12h-4z" fill="#8a4a5a"/></g>',priest:'<rect x="22" y="22" width="4" height="24" rx="2" fill="#f1e6d2"/><circle cx="24" cy="14" r="10" fill="none" stroke="#f0c35a" stroke-width="3.5"/><path d="M24 7v14M18 12.5h12" stroke="#f0c35a" stroke-width="3.5"/>',monk:'<path d="M10 20q0-8 8-8h14q8 0 8 8v10q0 8-8 8H18q-8 0-8-8z" fill="#d9772e"/><path d="M17 13v10M24 12v11M31 13v10" stroke="#7a3a10" stroke-width="2"/><path d="M12 34h24v8H12z" fill="#f4ead8"/><path d="M10 24h12q5 0 5 5h-9" fill="#f09a52"/>'}[k];
+    return`<button class="card${k===sel?' on':''}" data-cls="${k}"><svg viewBox="0 0 48 48">${ic}</svg><b>${c.name}</b></button>`}).join('');clsInfo();
+  const cb=$('contBtn');if(last){cb.hidden=false;cb.textContent=`繼續：${last.s.name}（${clsName(last.s.cls,last.s.job)} Lv${last.s.lv}）`;cb.onclick=()=>{slot=last.i;startGame(store.get(last.i))}}else cb.hidden=true;
   $('slotBtn').textContent=L.length?`存檔（${L.length}）`:'匯入存檔';
   const nb=$('newBtn');nb.textContent=L.length?'新角色':'開始冒險';nb.classList.toggle('primary',!L.length);cb.classList.toggle('primary',!!L.length);
   nb.onclick=()=>{const e=store.all().find(x=>!x.s);if(!e){note('五個存檔都滿了，先刪一個才能開新角色');openSlots();return}slot=e.i;startGame(newSave(sel,($('pname').value||'').trim().slice(0,10)||'冒險者'))};
   $('loadTxt').textContent='點地面移動・點怪物自動攻擊・右下角放技能和喝藥水'}
-$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(!b)return;sel=b.dataset.cls;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===b))});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(!b)return;sel=b.dataset.cls;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===b));clsInfo();showHeroes()});
 
 /* ---------- 主迴圈 ---------- */
 /* 跑不動時自動降解析度 */
-let scT=0,scN=0,scR=Math.min(devicePixelRatio||1,1.75);function slowCheck(t){if(!scT||t-scT>4000||document.hidden){scT=t;scN=0;return}scN++;if(t-scT>2500){const fps=scN*1000/(t-scT);scT=t;scN=0;if(fps<34&&scR>.8){scR=Math.max(.8,scR*.8);renderer.setPixelRatio(scR);resize()}}}
+let scT=0,scN=0,scR=DPR;function slowCheck(t){if(!scT||t-scT>4000||document.hidden){scT=t;scN=0;return}scN++;if(t-scT>2500){const fps=scN*1000/(t-scT);scT=t;scN=0;if(fps<(capFps<40?20:34)&&scR>.8){scR=Math.max(.8,scR*.8);renderer.setPixelRatio(scR);resize()}}}
 let last=performance.now(),hudT=0,mapT=0,saveT=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;now+=dt;
-  K3.TM.value=now;if(mode==='game'){if(S.hp<=0)P.k3.update(dt,'dead');updPlayer(dt);updMons(dt);NET.update(dt);updProj(dt);updCam(dt);hudT+=dt;if(hudT>.1){hudT=0;updHud()}
+/* 最多 60 格；手機自動打怪、20 秒沒碰畫面時降到 30 格，省電又不燙 */
+let capFps=60,touchT=0,capN=0;for(const e of['pointerdown','keydown','touchstart'])addEventListener(e,()=>{touchT=performance.now()},{passive:true,capture:true});
+function loop(t){requestAnimationFrame(loop);if(lost)return;if(window.__nocap!==1){capFps=LITE&&mode==='game'&&BOT.on&&t-touchT>20000?30:60;const gap=1000/capFps;if(t-last<gap-3)return}
+  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;now+=dt;
+  K3.TM.value=now;if(mode==='game'){if(S.hp<=0)P.k3.update(dt,'dead');updPlayer(dt);updMons(dt);NET.update(dt);updProj(dt);updCam(dt);hudT+=dt;if(hudT>.1){hudT=0;tickBuffs();updHud()}
     mapT+=dt;if(mapT>.25){mapT=0;drawMini();QS.tick();$('sitBtn').classList.toggle('on',!!P.sit);if(BOT.on)BOT.ui();const p=P.g.position,z=zoneAt(p.x,p.z);if(z!==curZone){curZone=z;H.zoneName.textContent=z;toast(z);fogTo.setHex(FOGS[z]||0x9fd3f2);if(WARPS[z]&&!S.zones[z]){S.zones[z]=1;log(`發現了${z}，之後可以請莉娜傳送過來`,'gold')}}
       const bm=mons.find(m=>m.d.boss&&!m.dead&&m.chasing&&dist(p,m.g.position)<24);AU.play(bm?(bm.id==='dragon'?'dragon':'boss'):SONG[z]);barrier.visible=!S.boss&&p.z<-40}
     K3.FOGC.value.lerp(fogTo,1-Math.exp(-dt*1.6));scene.fog.color.copy(K3.FOGC.value);WORLD.weather(P.g.position,curZone==='霜晶雪原'?'snow':curZone==='熔岩火山'||curZone==='巨龍巢穴'?'lava':'',dt,now);
     saveT+=dt;if(saveT>8){saveT=0;save()}}
   else titleCam(dt);
-  updFx(dt);WORLD.cull(camera);renderer.render(scene,camera);slowCheck(t);updLabels(dt)}
+  updFx(dt);WORLD.cull(camera,LITE?56:70,LITE?26:1e9);renderer.render(scene,camera);slowCheck(t);updLabels(dt)}
 /* 怪物先生好、地面分條畫、模型先送進顯示卡，最後才開場 */
 loadTo(.54,'怪物正在就位…');for(const id in SPAWN)for(let i=0;i<SPAWN[id][0];i++){await tick();makeMon(id)}
 {const meshes=[];scene.traverse(o=>{if(o.isMesh||o.isPoints)meshes.push(o)});
@@ -787,7 +854,7 @@ loadTo(.54,'怪物正在就位…');for(const id in SPAWN)for(let i=0;i<SPAWN[id
  loadTo(.9,'最後檢查…');const keep=[],rt=new THREE.WebGLRenderTarget(32,32);scene.traverse(o=>{keep.push([o,o.visible,o.frustumCulled]);if(o!==scene)o.visible=!(o.isMesh||o.isPoints);o.frustumCulled=false});for(let i=0;i<meshes.length;i+=14){const B=meshes.slice(i,i+14);for(const o of B)o.visible=true;renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);for(const o of B)o.visible=false;loadTo(.9+.09*i/meshes.length);await tick()}
  for(const[o,v,f]of keep){o.visible=v;o.frustumCulled=f}rt.dispose();for(const k in heroMap)heroMap[k].k3.faces(t=>renderer.initTexture(t));for(const n of npcs)n.k3.faces(t=>renderer.initTexture(t))}
 last=performance.now();requestAnimationFrame(loop);
-addEventListener('pagehide',save);
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S:snapshot()}));

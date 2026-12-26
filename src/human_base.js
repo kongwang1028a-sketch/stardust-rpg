@@ -19,7 +19,7 @@ const GA=V(-.34,-.52,.78).normalize(),GU=V(.32,.947,0);GU.addScaledVector(GA,-GU
 const gp=(a,o,u)=>HAND.clone().addScaledVector(GA,a).addScaledVector(GO,o).addScaledVector(GU,u);
 /* ===== 色票（取自設定圖） ===== */
 const K={skin:'#fde0c4',hair:'#f7c65a',hairD:'#e3a13c',blue:'#5478bb',blueD:'#4a6cab',trim:'#d9d6d8',steel:'#d3d3da',lea:'#97643f',leaD:'#7a4c30',boot:'#94603b',bootD:'#6f4429',sole:'#6b4530',pants:'#f3e6d0',gold:'#f0b83c',gem:'#2f6fd0',blade:'#e6e6ec',sock:'#7f8597',pouch:'#b0713f',hairK:'#c98328',cap:'#cf8a2e',glove:'#7d4c2e',gloveM:'glove',foot:'#4a2d1b',belt:'#97643f',collar:'#5478bb',...C.K};
-const is={};is[C.id]=1;const GR=C.gear||{},HATTED=GR.head==='cap'||(!GR.head&&(is.mage||is.archer)),PADS=is.sword||GR.pads;
+const is={};is[C.id]=1;const GR=C.gear||{},HATTED=GR.head==='cap'||(!GR.head&&(is.mage||is.archer)),PADS=is.sword||GR.pads;is.robe=is.mage||is.priest;is.tun=is.sword||is.archer||is.thief||is.monk;is.brace=is.sword||is.archer||is.thief;is.strap=is.sword||is.archer||is.thief;is.pch=is.strap||is.shop;const DUAL=C.wep==='dagger'||C.wep==='fist';MAP.lsword=q=>{const p=MAP.sword(V(-q.x,q.y,q.z));p.x*=-1;return p};
 
 /* ===== 頭 ===== */
 const HC=V(0,5.45,-.04);
@@ -126,7 +126,7 @@ if(C.collar!==0){ // 立領
 const SK=t=>{const q=[lerp(3.14,2.3,t),0,0,lerp(.6,.83,t**.85),lerp(.43,.64,t**.85),2.15];q.f=a=>-.07*t*Math.exp(-(((Math.min(a,PI*2-a)-.42)/.35)**2));return q};
 const legMix=(q,k)=>{const s=ss(-.18,.18,q.x);return[['hips',1-k],['thL',k*s],['thR',k*(1-s)]]};
 const skW=q=>legMix(q,.42*ss(2.85,2.3,q.y)*(q.z>0?2.15:1.4));
-if(is.sword||is.archer){ // 下襬
+if(is.tun){ // 下襬
   const gap=t=>.03+.36*t**1.2;
   add(shell(SK,gap,.05,12,64),{c:K.blue,w:skW,ao:(q,n)=>n.x*q.x+n.z*q.z<0?.35:1-.2*ss(2.85,3.0,q.y)});
   const [P,N]=edgePath(SK,gap,0);add(sweep(P,N,()=>[.05,.035,3],140,10),{c:K.trim,m:'trim',w:skW,ol:.8});
@@ -135,7 +135,7 @@ if(is.sword||is.archer){ // 下襬
 add(sweep(t=>surf(0,lerp(3.95,3.2,t),.012),()=>V(0,0,1),()=>[.035,.02,3],14,8),{c:K.trim,m:'trim',w:bodyW,ol:.6});
 if(is.sword){const z=surf(0,3.8).z+.05;const bx=(w,h,x,y,d=.045)=>add(xf(sell(w,h,d,3,3),{t:[x,y,z]}),{c:K.trim,m:'metal',w:'chest',ol:.8});bx(.17,.045,0,3.82);bx(.05,.16,0,3.82);for(const [x,y] of [[-.17,3.82],[.17,3.82],[0,3.97],[0,3.67]])bx(.058,.058,x,y,.052)}
 // 斜背帶
-if(is.sword||is.archer){const P=t=>{const a=t*PI*2,y=3.63+.37*Math.sin(a);return surf(a,y,.028)};add(sweep(P,t=>outN(t*PI*2),()=>[.078,.026,3.5],72,10,true),{c:K.lea,m:'leather',w:bodyW,ol:.85})}
+if(is.strap){const P=t=>{const a=t*PI*2,y=3.63+.37*Math.sin(a);return surf(a,y,.028)};add(sweep(P,t=>outN(t*PI*2),()=>[.078,.026,3.5],72,10,true),{c:K.lea,m:'leather',w:bodyW,ol:.85})}
 // 腰帶
 const beltP=(y,o)=>t=>{const a=t*PI*2;return ringPt([y,0,0,.6+o,.43+o,2.2],a)};
 add(sweep(beltP(3.12,.03),t=>outN(t*PI*2),()=>[.135,.04,4],72,12,true),{c:K.belt,m:'leather',w:'hips'});
@@ -144,7 +144,7 @@ const frame=(w,h,r,n=5)=>sweep(t=>{const a=t*PI*2;return V(w*spow(Math.cos(a),2/
 add(xf(frame(.17,.15,.04),{t:[0,3.12,.52]}),{c:K.trim,m:'metal',w:'hips'});
 add(xf(sell(.1,.025,.025),{t:[-.06,3.12,.55]}),{c:K.trim,m:'metal',w:'hips',ol:.7});
 // 斜掛小腰帶與腰包
-if(is.sword||is.archer||is.shop){const P=t=>{const a=t*PI*2,y=2.9-.13*Math.sin(a),k=(3.14-y)/.84,q=SK(k);q[3]+=.035;q[4]+=.035;const p=ringPt(q,a);p.y=y;return p};add(sweep(P,t=>outN(t*PI*2),()=>[.065,.026,3.5],72,10,true),{c:K.leaD,m:'leather',w:'hips',ol:.8});
+if(is.pch){const P=t=>{const a=t*PI*2,y=2.9-.13*Math.sin(a),k=(3.14-y)/.84,q=SK(k);q[3]+=.035;q[4]+=.035;const p=ringPt(q,a);p.y=y;return p};add(sweep(P,t=>outN(t*PI*2),()=>[.065,.026,3.5],72,10,true),{c:K.leaD,m:'leather',w:'hips',ol:.8});
   const at=(g,o)=>add(xf(xf(g,{r:[.06,.72,-.06]}),{t:[.68,2.55,.5]}),{w:'pouch',m:'leather',...o});
   at(sell(.225,.27,.13,4,4,28,18),{c:K.pouch});at(xf(sell(.24,.17,.15,4,4,28,16),{t:[0,.12,.012]}),{c:'#9c6036'});at(xf(sell(.045,.09,.03,3,3),{t:[0,-.05,.155]}),{c:K.trim,m:'metal',ol:.7})}
 
@@ -159,19 +159,19 @@ for(const [s,sg] of [['L',1],['R',-1]]){
   put(armLoft([[.53,.285,.29],[.56,.3,.305],[.6,.297,.302],[.62,.22,.22]],24,10),{c:K.blueD,w:A,ol:.7})}else C.sleeve(put,armLoft,el,{A,F,H,s,K});
   put(armLoft([[.42,.155,.16],[.58,.16,.165],[.72,.15,.16],[.86,.155,.16],[1.05,.125,.13],[1.2,.11,.115]]),{c:K.skin,m:'skin',w:el,ao:q=>1-.5*ss(3.28,3.42,q.y)});
   // 護腕
-  if(is.sword||is.archer){
+  if(is.brace){
   put(armLoft([[.84,.17,.17],[.83,.235,.24],[.88,.25,.255],[1.04,.225,.23],[1.14,.205,.21],[1.16,.14,.14]],28,16),{c:K.lea,m:'glove',w:F});
-  put(armLoft([[1.1,.15,.15],[1.11,.215,.22],[1.145,.23,.235],[1.18,.215,.22],[1.19,.13,.13]],28,12),{c:is.archer?K.leaD:K.trim,m:is.archer?'leather':'trim',w:F,ol:.8})}
+  put(armLoft([[1.1,.15,.15],[1.11,.215,.22],[1.145,.23,.235],[1.18,.215,.22],[1.19,.13,.13]],28,12),{c:is.sword?K.trim:K.leaD,m:is.sword?'trim':'leather',w:F,ol:.8})}
   // 手：手掌＋四指＋拇指，每根手指有指節
   const GL=K.glove,GM=K.gloveM,gut=f=>(q,n,k,g)=>C3(GL).multiplyScalar(1.05).lerp(GM==='skin'?C3('#d99a78'):C3(GL).multiplyScalar(.45),.92*ss(.62,.97,Math.abs(f((k%g.cols)/g.cols*PI*2)))),hc=armAt(1.36),fin=(pts,r,o)=>{const P=poly(pts);return[sweep(P,o||(()=>V(1,0,.01)),t=>{const j=1+.10*Math.exp(-(((t-.36)/.07)**2))+.08*Math.exp(-(((t-.68)/.07)**2)),e=t>.86?Math.sqrt(Math.max(.02,1-((t-.86)/.14)**2)):1,k=r*(1.06-.2*t)*j*e;return[k,k*.95,2.1]},24,12)]};
-  if(s==='L'||!C.wep){const sg2=sg; // 左手：自然微彎的張開手掌
+  if((s==='L'&&!DUAL)||!C.wep){const sg2=sg; // 左手：自然微彎的張開手掌
     mode='lhand';const at=(g,o={})=>add((q=>sg2>0?q:mir(q))(xf(g,{t:[hc.x,hc.y,hc.z+.02],r:[-.1,-.42,Math.atan2(armDir.x,-armDir.y)*.45],s:[1.06,1.06,1.06]})),{c:GL,m:GM,w:H,...o});
     at(loft([[.24,0,0,.12,.13],[.12,0,0,.115,.14],[0,0,.0,.105,.185,2.6],[-.12,-.005,.0,.095,.2,2.8],[-.19,-.01,0,.075,.19,2.8],[-.22,-.01,0,.03,.15,2.6]],26,18));
     [[.172,.92,.0],[.058,1.05,.0],[-.058,.99,.0],[-.165,.8,.0]].forEach(([z,l],i)=>{const c=.05+.045*i;fin([[.012,-.12,z*.92],[.022,-.2,z*1.04],[.012-c*.25,-.2-.135*l,z*1.1],[-.03-c*.75,-.2-.25*l,z*1.08],[-.085-c*1.1,-.2-.325*l,z*1.0]],.0565-(i===3?.007:0)).forEach(g=>at(g,{ol:.8,c:gut(Math.cos)}))});
     fin([[-.02,.1,.1],[-.04,.0,.2],[-.055,-.11,.245],[-.075,-.215,.245]],.06).forEach(g=>at(g,{ol:.7}));
     if(GM!=='skin')at(xf(sell(.028,.1,.15,3,3),{t:[.095,-.03,0]}),{c:K.lea,ol:.6}); // 手背皮片
   }else{ // 右手：手背→指節→四指由外往下往內扣，拇指從另一側壓住
-    mode='sword';const at=(g,o={})=>add(g,{c:GL,m:GM,w:H,...o}),W=armAt(1.17);W.x*=-1;const wl=W.clone().sub(HAND),wa=wl.dot(GA),wo=wl.dot(GO),wu=wl.dot(GU);
+    const LS=s==='L';mode=LS?'lsword':'sword';const at=(g,o={})=>add(LS?mir(g):g,{c:GL,m:GM,w:H,...o}),W=armAt(1.17);W.x*=-1;const wl=W.clone().sub(HAND),wa=wl.dot(GA),wo=wl.dot(GO),wu=wl.dot(GU);
     const slab=(pts,ws,th,n)=>{const P=poly(pts.map(p=>gp(...p).toArray()));return sweep(P,()=>n,t=>{const k=interp(ws,t);return[k[0],k[1],2.6]},20,18)};
     at(slab([[wa,wo,wu],[wa*.55+.0,.055,.27],[.02,.13,.14],[.02,.165,.03]],[[.13,.12],[.155,.115],[.205,.085],[.205,.06]],0,GO));           // 手背
     at(slab([[wa,wo,wu],[wa*.5,-.02,.24],[.0,-.085,.13],[-.02,-.115,.02]],[[.125,.12],[.15,.11],[.17,.075],[.15,.045]],0,GO));              // 掌心側
@@ -218,24 +218,24 @@ for(const [s,sg] of [['L',1],['R',-1]]){
 mode='body';add(xf(sell(.5,.3,.38),{t:[0,2.72,0]}),{c:K.pants,m:'linen',w:'hips',ol:.4,ao:()=>.5});
 
 //@@OUTFIT
-if(C.wep==='sword'){
+if(C.wep==='sword'||C.wep==='dagger')for(const LS of C.wep==='dagger'?[0,1]:[0]){
 /* ===== 長劍：以握把為原點、劍身朝 -Y ===== */
-mode='sword';
+mode=LS?'lsword':'sword';
 {
-  const face=V(-.55,.15,.82),bx=GA.clone().negate(),bz=face.addScaledVector(bx,-face.dot(bx)).normalize(),mx=new THREE.Matrix4().makeBasis(bx.clone().cross(bz),bx,bz).setPosition(HAND),sw=(g,o)=>{g.p.forEach(q=>q.applyMatrix4(mx));add(g,{w:'sword',...o})};
+  const face=V(-.55,.15,.82),bx=GA.clone().negate(),bz=face.addScaledVector(bx,-face.dot(bx)).normalize(),mx=new THREE.Matrix4().makeBasis(bx.clone().cross(bz),bx,bz).setPosition(HAND),DG=C.wep==='dagger',sw=(g,o)=>{g.p.forEach(q=>q.applyMatrix4(mx));add(LS?mir(g):g,{w:LS?'haL':'sword',...o})};
   sw(loft([[.34,0,0,.05,.05],[.3,0,0,.062,.062],[-.2,0,0,.062,.062],[-.24,0,0,.05,.05]],14,10),{c:K.leaD,m:'leather'});
   sw(xf(sell(.095,.1,.09),{t:[0,.4,0]}),{c:K.gold,m:'metal'});
   sw(sweep(t=>{const k=(t-.5)*2;return V(.43*k,-.3-.1*(1-k*k)+.02+.1*Math.abs(k)**3,0)},()=>V(0,0,1),t=>{const k=Math.abs(t-.5)*2;return[lerp(.1,.075,k)+.035*ss(.7,1,k),.075-.02*k,2.6]},36,12),{c:K.gold,m:'metal'});
   sw(xf(sell(.135,.19,.1,2,2,20,14),{t:[0,-.4,0]}),{c:K.gold,m:'metal'});
   for(const z of [1,-1])sw(xf(sell(.082,.125,.05,2,2,18,12),{t:[0,-.4,.085*z]}),{c:K.gem,m:'gem',ol:.7});
   // 劍身：菱形稜線＋刃面
-  const T=GR.w||2,w=[0,.15,.185,.25,.235][T],L0=-.45,L1=[0,-1.55,-2.25,-2.4,-2.4][T],TP=[0,-1.9,-2.62,-2.85,-2.9][T],d=.05,p=[],ix=[];
+  const T=GR.w||2,w=[0,.15,.185,.25,.235][T],L0=-.45,L1=DG?[0,-.95,-1.15,-1.25,-1.3][T]:[0,-1.55,-2.25,-2.4,-2.4][T],TP=DG?[0,-1.25,-1.55,-1.7,-1.8][T]:[0,-1.9,-2.62,-2.85,-2.9][T],d=.05,p=[],ix=[];
   const sec=(y,k)=>{const o=p.length;[[-w*k,0],[-w*.42*k,d*k],[0,d*.55*k],[w*.42*k,d*k],[w*k,0],[w*.42*k,-d*k],[0,-d*.55*k],[-w*.42*k,-d*k]].forEach(a=>p.push(V(a[0],y,a[1])));return o};
-  const S=[sec(L0,1.06),sec(-1.4,1),sec(L1,.96)],tip=p.push(V(0,TP,0))-1;
+  const S=[sec(L0,1.06),sec(DG?-.75:-1.4,1),sec(L1,.96)],tip=p.push(V(0,TP,0))-1;
   for(let r=0;r<2;r++)for(let c=0;c<8;c++){const a=S[r]+c,b=S[r]+(c+1)%8,e=S[r+1]+c,f=S[r+1]+(c+1)%8;ix.push(a,e,b,b,e,f)}
   for(let c=0;c<8;c++)ix.push(S[2]+c,tip,S[2]+(c+1)%8);
   const BU=p.map(q=>[q.x/w,(q.y-L0)/(TP-L0)]);
-  sw(fix({p,i:ix}),{c:K.blade,m:'blade',flat:true,uv:(q,k,g)=>BU[k]});swordDeco(sw,T,w);
+  sw(fix({p,i:ix}),{c:K.blade,m:'blade',flat:true,uv:(q,k,g)=>BU[k]});if(!DG)swordDeco(sw,T,w);else if(T>2)for(let i=0;i<3;i++)sw(xf(bx2(.05,.16,.02),{t:[0,-.65-i*.26,.058],r:[0,0,.785]}),{c:T===3?'#8dffa0':'#ffb35a',m:'glow',flat:true,ol:0});
 }
 
 }

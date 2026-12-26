@@ -2,7 +2,7 @@
 import subprocess,re,sys
 subprocess.check_call([sys.executable,'split.py']);subprocess.check_call([sys.executable,'join.py'])
 k=open('k3.js').read();s=open('game_src.html').read()
-for a,b in(('/*K3*/','const K3=(()=>{\n'+k+'\n') ,('/*AUDIO*/',open('audio.js').read()),('/*NET*/',open('net.js').read()),('/*TOWN*/',open('town.js').read())):
+for a,b in(('/*K3*/','const K3=(()=>{\n'+k+'\n') ,('/*AUDIO*/',open('audio.js').read()),('/*NET*/',open('net.js').read()),('/*TOWN*/',open('town.js').read()),('/*JOBS*/',open('jobs.js').read())):
     assert s.count(a)==1,a;s=s.replace(a,b)
 s=s.replace('return{human,mob,buildWorld,bag,TM,FOGR,FOGC}})();','return{human,geared,mob,buildWorld,bag,TM,FOGR,FOGC,shaderSamples}})();')
 open('game.html','w').write(s)
