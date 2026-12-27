@@ -4,7 +4,7 @@ export const PROTO = 1, MAX = 8;
 const HOST_ONLY = new Set(['m', 'ma', 'k', 'sl', 'pd']);
 const RELAY = new Set(['s', 'a', 'c', 'look']);
 const LOOK = v => typeof v === 'string' && /^[a-z0-9+]{1,14}$/.test(v) ? v : null;
-const look = l => ({ w: LOOK(l && l.w), a: LOOK(l && l.a), h: LOOK(l && l.h), j: l && l.j ? 1 : 0 });
+const look = l => ({ w: LOOK(l && l.w), a: LOOK(l && l.a), h: LOOK(l && l.h), j: l && l.j ? 1 : 0, f: LOOK(l && l.f), g: LOOK(l && l.g), b: LOOK(l && l.b), e: LOOK(l && l.e), r: LOOK(l && l.r), s: LOOK(l && l.s) });
 
 export class Room {
   constructor() { this.p = new Map(); this.host = 0; this.seq = 0; this.hostAt = 0; }

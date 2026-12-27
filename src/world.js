@@ -74,6 +74,7 @@ const CRYSTAL=()=>{P3(revolve([[1.6,0],[1.6,.2],[1.3,.24],[1.25,.42],[.9,.46],[.
 const POSTER=(icon)=>()=>{const wd='#7d5434';for(const s of[1,-1])beam([1.25*s,0,0],[1.25*s,2.0,-.08],.16,.16,{c:wd});P3(xf(bx(3.0,.78,.13),{t:[0,1.62,.06],r:[-.5,0,0]}),{c:'#e9d3a6',m:'wood',flat:true,uv:q=>[q.y*3,q.x*1.2]});for(const u of[1,-1])P3(xf(bx(3.16,.11,.2),{t:[0,1.62+.39*u*.88,.06-.39*u*.48],r:[-.5,0,0]}),{c:wd,m:'wood',flat:true});
   const I=(g,o)=>P3(xf(g,{t:[0,2.45,-.06]}),o);P3(xf(sell(.46,.46,.07,2,2,24,10),{t:[0,2.45,-.14]}),{c:'#3f5f8f',m:'soft'});P3(sweep(t=>V(.46*Math.cos(t*PI*2),2.45+.46*Math.sin(t*PI*2),-.1),()=>V(0,0,1),()=>[.045,.06,3],28,6,true),{c:'#e8b445',m:'metal',ol:.7});
   if(icon==='sword'){for(const s of[1,-1]){I(xf(bx(.09,.62,.04,[0,.06,0],[0,0,0],.6),{r:[0,0,.75*s]}),{c:'#e4e8f0',m:'metal',flat:true,ol:.6});I(xf(bx(.26,.06,.06,[0,-.2,0]),{r:[0,0,.75*s]}),{c:'#e8b445',m:'metal',flat:true,ol:.6})}}
+  if(icon==='scissor'){for(const s of[1,-1]){I(xf(bx(.075,.46,.04,[0,.16,0],[0,0,0],.4),{r:[0,0,.38*s]}),{c:'#e4e8f0',m:'metal',flat:true,ol:.6});I(xf(sweep(t=>V(.09*Math.cos(t*PI*2)+.12*s,-.2+.1*Math.sin(t*PI*2),.02),()=>V(0,0,1),()=>[.026,.03,2],16,6,true),{}),{c:'#e58ab0',m:'soft',ol:.6})}}
   if(icon==='shield'){I(xf(sell(.27,.3,.06,2.4,2.4,18,10),{t:[0,.02,0]}),{c:'#d9dde8',m:'metal'});I(bx(.07,.5,.05,[0,.0,.06]),{c:'#c4453c',m:'soft',flat:true,ol:0});I(bx(.44,.07,.05,[0,.06,.06]),{c:'#c4453c',m:'soft',flat:true,ol:0})}
   if(icon==='hammer'){I(xf(bx(.08,.6,.06,[0,-.04,0]),{r:[0,0,-.5]}),{c:'#a8743f',m:'wood',flat:true,ol:.6});I(xf(bx(.42,.2,.14,[0,.22,.02]),{r:[0,0,-.5]}),{c:'#cfd4df',m:'metal',flat:true,ol:.7})}
   if(icon==='scroll'){I(bx(.36,.46,.03,[0,0,0]),{c:'#fbf0d2',m:'soft',flat:true,ol:.6});for(const u of[1,-1])I(xf(sell(.25,.05,.05,3,2,12,8),{t:[0,.24*u,.01]}),{c:'#c98f4a',m:'wood',ol:.6});for(let i=0;i<3;i++)I(bx(.24-.04*i,.03,.02,[-.02*i,.1-.09*i,.025]),{c:'#6a4a30',m:'soft',flat:true,ol:0})}
@@ -111,7 +112,7 @@ async function buildTownWings(o){const{scene,mk,stat,inst,shadow,colliders,house
   // 東邊：公會、防具店
   await house(25.5,43.2,0,'#f7ecd6','#3f6aa8','#e2b552',2);await sign(21.6,46.6,'scroll','冒險者公會');stat(await mk(NBOARD,3),29.4,46.3);shadow(29.4,46.3,1.7,.6);[-1,0,1].forEach(d=>col(29.4+d,46.3,.45));
   await house(34.6,43.2,0,'#efe3cd','#7d6a9a','#c98aa8',1);await sign(36.6,48.2,'shield','防具店');{const a=await mk(ASTAND('#cfd4df','#c4453c'),3),b=await mk(ASTAND('#d9a862','#3f6a9a'),3);stat(a,31.2,49.2,.4);stat(b,32.6,49.7,.15);[[31.2,49.2],[32.6,49.7]].forEach(([x,z])=>{shadow(x,z,.7);col(x,z,.45)})}
-  await sign(10.2,53.4,'potion','道具店');
+  await sign(10.2,53.4,'potion','道具店');await sign(-10.9,61.2,'scissor','造型屋');
   // 南邊民家
   await house(-26,60.6,0,'#f8efdf','#d08a3c','#5f8f78',3);await house(-34.4,60.6,0,'#efe3cd','#5f8f9e','#b5634a',1);await house(26,60.6,0,'#f7ecd6','#c4697d','#5a7fae',2);await house(34.4,60.6,0,'#f2e4cb','#6e9a56','#c9834a',0);
   // 井、果菜攤、長椅、花台、旗子、路燈

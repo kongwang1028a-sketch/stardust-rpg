@@ -1,5 +1,5 @@
 /* ---------- 任務 ---------- */
-const NPCN={heal:'莉娜',shop:'老馬',weap:'凱爾',armo:'蘿莎',smith:'巴隆',guild:'艾琳',capt:'葛蘭',schol:'伊文',mia:'米亞',sage:'奧菲'};
+const NPCN={heal:'莉娜',shop:'老馬',weap:'凱爾',armo:'蘿莎',smith:'巴隆',guild:'艾琳',capt:'葛蘭',schol:'伊文',mia:'米亞',sage:'奧菲',barb:'芙蕾'};
 /* kill＝打倒怪物，item＝收集道具；after＝要先完成的任務；give 裡 X1 這種代號會換成自己職業的武器 */
 const QUESTS=[
  {id:'g1',npc:'capt',lv:1,name:'草原的蘑菇',kill:'shroom',n:8,gold:80,exp:.9,give:{potion:5},
@@ -64,7 +64,7 @@ const QUESTS=[
 for(const id in MONS){const m=MONS[id];if(!m.boss)QUESTS.push({id:'b_'+id,npc:'guild',lv:Math.max(1,m.lv-3),rep:1,name:`討伐${m.name}`,kill:id,n:15,gold:m.lv*28+40,expN:Math.round(m.exp*7),give:m.lv>=8?{ore:m.lv>20?2:1}:{potion:2},
   say:[`艾琳翻開委託簿：「這張是${m.name}的討伐單，要打倒 15 隻。」`,'「回來找我蓋章就能領報酬。同一張單子可以重複接，不用跟別人搶。」'],doing:'「加油！回來記得找我蓋章喔。」',done:'「確認完成，蓋章！這是你的報酬，辛苦了。」'})}
 const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
-const HELLO={sage:'「星星會替每個人指路。等你準備好了，就來找我。」',capt:'「村子的大門由我守著。有事快說。」',schol:'「嗯？喔，不好意思，我剛才在算星星的距離。」',mia:'「你好！這是小布，牠在跟你打招呼。」',guild:'「歡迎來到冒險者公會！想接討伐委託嗎？」',weap:'「好武器會挑主人。來看看哪一把在叫你？」',armo:'「命只有一條，穿好一點。」',smith:'「要精煉就把武器放上來。爐子正熱著！」',shop:'「要買點什麼嗎？怪物掉的雜物我也收喔。」'};
+const HELLO={barb:'「想換個心情嗎？坐下來，交給我！」',sage:'「星星會替每個人指路。等你準備好了，就來找我。」',capt:'「村子的大門由我守著。有事快說。」',schol:'「嗯？喔，不好意思，我剛才在算星星的距離。」',mia:'「你好！這是小布，牠在跟你打招呼。」',guild:'「歡迎來到冒險者公會！想接討伐委託嗎？」',weap:'「好武器會挑主人。來看看哪一把在叫你？」',armo:'「命只有一條，穿好一點。」',smith:'「要精煉就把武器放上來。爐子正熱著！」',shop:'「要買點什麼嗎？怪物掉的雜物我也收喔。」'};
 const QS={
   st(q){if(S.q.a[q.id]!=null)return this.num(q)>=q.n?'ready':'doing';if(S.q.d[q.id]&&!q.rep)return'done';return S.lv>=q.lv&&(q.after||[]).every(k=>S.q.d[k])?'new':'lock'},
   num(q){return q.kill?Math.min(q.n,S.q.a[q.id]||0):Math.min(q.n,count(q.item))},
@@ -96,16 +96,16 @@ function questTab(){const A=QS.active(),N=npcs.filter(n=>QUESTS.some(q=>q.npc===
    +(N.length?`<h3>有新任務的村民</h3><div class="row2">${N.map(n=>`<button class="btn" data-go="${n.kind}">${n.name}</button>`).join('')}</div>`:'')+`<p class="empty">已完成 ${dn} / ${QUESTS.filter(q=>!q.rep).length} 個劇情任務。公會的討伐委託可以一直重複接。</p>`}
 
 /* ---------- 武器店、防具店、鐵匠 ---------- */
-const STOCK={shop:()=>['potion','hipotion','xpotion','bluepot','wing'],weap:k=>['w1','x1','w2','x2','x3'].map(e=>e+k),armo:()=>['cloth','armor1','armor1b','armor2','armor2b','cap','cap2'],smith:()=>['ore']};
+const STOCK={shop:()=>['potion','hipotion','xpotion','bluepot','wing','ear1','ear2','ear3','ear4','ring1','ring2','ring3','ring4'],weap:k=>['w1','x1','w2','x2','y1','x3'].map(e=>e+k),armo:()=>['cloth','armor1','armor1b','armor2','armor2b','cap','cap2','catear','flower','ribbon','goggle','helm','glove1','glove2','glove3','glove4','shoe1','shoe2','shoe3','shoe5'],smith:()=>['ore']};
 const RATE=[1,1,1,1,.8,.65,.5,.4,.3,.2],ORES=r=>1+Math.floor(r/3),REFG=it=>Math.round(clamp(it.price0*.06,40,900));
 const refCost=it=>REFG(it)*((it.rf||0)+1);
 let refMsg='';
-function renderSmith(){dlgKind='smith';$('dlgTitle').textContent='鐵匠 巴隆';const L=[...Object.keys(SLOT).filter(s=>S.eq[s]).map(s=>[S.eq[s],s]),...S.inv.filter(e=>ITEMS[e.id].type in SLOT).map(e=>[e.id,''])];
+function renderSmith(){dlgKind='smith';$('dlgTitle').textContent='鐵匠 巴隆';const L=[...REFI.filter(s=>S.eq[s]).map(s=>[S.eq[s],s]),...S.inv.filter(e=>REFI.includes(ITEMS[e.id].type)).map(e=>[e.id,''])];
   $('dlgBody').innerHTML=questRows('smith')+`<p class="say">${refMsg||HELLO.smith}</p><div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣<span class="oreN">星鐵礦 ×${count('ore')}</span></div><div class="row2" style="margin-bottom:6px"><button class="btn" data-ore="1" ${S.gold>=ITEMS.ore.price?'':'disabled'}>買星鐵礦（${ITEMS.ore.price} 金）</button><button class="btn" data-ore="10" ${S.gold>=ITEMS.ore.price*10?'':'disabled'}>×10</button></div>`+
-   L.map(([id,s])=>{const it=ITEMS[id],r=it.rf||0,nx=ITEMS[it.base+'+'+(r+1)],g=refCost(it),o=ORES(r),a=it.atk?'攻擊':it.matk?'魔攻':'防禦',v=e=>e.atk||e.matk||e.def||0;return`<div class="it rf"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>${s?'裝備中':''}</em></b><small>${nx?`${a} ${v(it)} → <u>${v(nx)}</u>・成功率 ${Math.round(RATE[r]*100)}%<br>${g.toLocaleString()} 金、星鐵礦 ×${o}`:`${a} ${v(it)}・已經是最高 +10`}</small></div><div class="acts">${nx?`<button class="btn primary" data-ref="${id}" data-slot="${s}" ${S.gold>=g&&count('ore')>=o?'':'disabled'}>精煉</button>`:''}</div></div>`}).join('')+`<p class="empty">+4 以前一定成功。之後失敗的話會退 1 級，裝備不會壞掉，也不會低於 +4。</p>`}
+   L.map(([id,s])=>{const it=ITEMS[id],r=it.rf||0,nx=ITEMS[it.base+'+'+(r+1)],g=refCost(it),o=ORES(r),a=it.type!=='weapon'?'防禦':it.atk?'攻擊':'魔攻',v=e=>e.type!=='weapon'?e.def:e.atk||e.matk;return`<div class="it rf"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>${s?'裝備中':''}</em></b><small>${nx?`${a} ${v(it)} → <u>${v(nx)}</u>・成功率 ${Math.round(RATE[r]*100)}%<br>${g.toLocaleString()} 金、星鐵礦 ×${o}`:`${a} ${v(it)}・已經是最高 +10`}</small></div><div class="acts">${nx?`<button class="btn primary" data-ref="${id}" data-slot="${s}" ${S.gold>=g&&count('ore')>=o?'':'disabled'}>精煉</button>`:''}</div></div>`}).join('')+`<p class="empty">+4 以前一定成功。之後失敗的話會退 1 級，裝備不會壞掉，也不會低於 +4。</p>`}
 function smithAct(d){if(d.ore){const n=+d.ore,c=ITEMS.ore.price*n;if(S.gold<c)return;S.gold-=c;addItem('ore',n);AU.fx('coin');refMsg='「好眼光，這批成色不錯。」'}
   else if(d.ref){const id=d.ref,it=ITEMS[id],r=it.rf||0,nx=it.base+'+'+(r+1),g=refCost(it),o=ORES(r);if(!ITEMS[nx]||S.gold<g||count('ore')<o||(d.slot?S.eq[d.slot]!==id:!count(id)))return;S.gold-=g;removeItem('ore',o);const ok=Math.random()<RATE[r],to=ok?nx:it.base+'+'+Math.max(4,r-1);
-    if(d.slot)S.eq[d.slot]=to;else{removeItem(id);addItem(to)}recalc();const p=P.g.position;AU.fx(ok?'lv':'miss');burst(p.x,1.2,p.z,ok?0xffd23f:0x8a8f9c,ok?18:8,.14);refMsg=ok?`「成了！」巴隆舉起<b>${ITEMS[to].name}</b>，刀口閃著光。`:to===id?`「可惜，火候差了一點。」${it.name}沒有變化。`:`「嘖，敲歪了。」${it.name}退回了 <b>${ITEMS[to].name}</b>。`;log(ok?`精煉成功：${ITEMS[to].name}`:`精煉失敗：${ITEMS[to].name}`,ok?'gold':'warn')}
+    if(d.slot)S.eq[d.slot]=to;else{removeItem(id);addItem(to)}recalc();const p=P.g.position;AU.fx(ok?'lv':'miss');burst(p.x,1.2,p.z,ok?0xffd23f:0x8a8f9c,ok?18:8,.14);refMsg=ok?`「成了！」巴隆舉起<b>${ITEMS[to].name}</b>，${ITEMS[to].type==='weapon'?'刃口':'表面'}閃著光。`:to===id?`「可惜，火候差了一點。」${it.name}沒有變化。`:`「嘖，敲歪了。」${it.name}退回了 <b>${ITEMS[to].name}</b>。`;log(ok?`精煉成功：${ITEMS[to].name}`:`精煉失敗：${ITEMS[to].name}`,ok?'gold':'warn')}
   else return;renderSmith();save()}
 
 /* ---------- 自動打怪 ---------- */

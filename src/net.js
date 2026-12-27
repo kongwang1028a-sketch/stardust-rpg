@@ -6,10 +6,10 @@ const NET=(()=>{
   const q=new URLSearchParams(location.hash.slice(1));const inv={room:(q.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),server:(q.get('server')||'').slice(0,200)};
   const norm=u=>{u=(u||'').trim().replace(/\/+$/,'');if(!u)return'';u=u.replace(/^http/i,'ws');if(!/^wss?:\/\//i.test(u))u=(/^(localhost|127\.|192\.168\.|10\.)/.test(u)?'ws://':'wss://')+u;return u};
   const send=o=>{if(on&&ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
-  const bs=x=>x?x.split('+')[0]:x,lookOf=()=>({w:bs(S.eq.weapon),a:bs(S.eq.armor),h:bs(S.eq.head),j:S.job?1:0});
-  const safeLook=(cls,l)=>{l=l||{};const ok=(k,t)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(ITEMS,k)&&ITEMS[k].type===t?k:null;return{weapon:ok(l.w,'weapon')||'w1'+CLASSES[cls].k,armor:ok(l.a,'armor'),head:ok(l.h,'head')}};
+  const bs=x=>x?x.split('+')[0]:x,lookOf=()=>({w:bs(S.eq.weapon),a:bs(S.eq.armor),h:bs(S.eq.head),j:S.job?1:0,f:S.lk||null,g:bs(S.eq.hand),b:bs(S.eq.foot),e:bs(S.eq.ear),r:bs(S.eq.ring),s:bs(S.eq.suit)});
+  const safeLook=(cls,l)=>{l=l||{};const ok=(k,t)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(ITEMS,k)&&ITEMS[k].type===t?k:null;return{weapon:ok(l.w,'weapon')||'w1'+CLASSES[cls].k,armor:ok(l.a,'armor'),head:ok(l.h,'head'),hand:ok(l.g,'hand'),foot:ok(l.b,'foot'),ear:ok(l.e,'ear'),ring:ok(l.r,'ring'),suit:ok(l.s,'suit')}};
   const num=(v,a,b)=>clamp(+v||0,a,b);
-  function dress(p){if(p.k3)dropActor(p.k3);const a=K3.geared(p.cls,safeLook(p.cls,p.look),{LOD:LITE?.3:.4,scale:.375,ow:.013,det:.3,res:.5},p.look&&p.look.j?1:0);p.k3=a;p.g.add(a.hero);if(a.trail)scene.add(a.trail)}
+  function dress(p){if(p.k3)dropActor(p.k3);const a=K3.geared(p.cls,safeLook(p.cls,p.look),{LOD:LITE?.3:.4,scale:.375,ow:.013,det:.3,res:.5},p.look&&p.look.j?1:0,p.look&&p.look.f);p.k3=a;p.g.add(a.hero);if(a.trail)scene.add(a.trail)}
   function addPeer(d){if(!d||d.id===id||peers.has(d.id))return;const cls=Object.prototype.hasOwnProperty.call(CLASSES,d.cls)?d.cls:'sword',g=new THREE.Group();g.rotation.order='YXZ';const b=blob(.75);g.add(b);const p={id:d.id,name:String(d.name||'冒險者').slice(0,10),cls,look:d.look,lv:num(d.lv,1,99)|0,g,b,k3:null,x:0,z:43,r:0,hp:100,dead:false,seen:false,spin:0,bubT:0};dress(p);g.visible=false;scene.add(g);
     p.lbl=document.createElement('div');p.lbl.className='plbl peer';p.lbl.innerHTML='<em></em><b></b><span class="bar hp"><i></i></span>';labels.appendChild(p.lbl);p.bub=p.lbl.querySelector('em');p.bub.style.display='none';p.bar=p.lbl.querySelector('i');label(p);peers.set(p.id,p)}
   const label=p=>{p.lbl.querySelector('b').textContent=`${p.name} Lv${p.lv}`};

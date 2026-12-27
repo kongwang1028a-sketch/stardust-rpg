@@ -205,6 +205,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .meter span{display:flex;gap:2px}.meter span i{flex:1;height:5px;border-radius:2px;background:rgba(255,255,255,.2)}.meter span i.f{background:var(--gold)}
 .nm{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-bottom:12px}
 .nm input{font:inherit;font-size:16px;width:160px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;text-align:center}
+#maker{position:fixed;inset:0;z-index:30;color:#fff;pointer-events:none}#maker button,#maker input,#mkView{pointer-events:auto}#mkView{position:absolute;inset:0;touch-action:none;cursor:grab}
+#maker header{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;display:flex;align-items:center;gap:8px}#mkTitle{font-size:22px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-right:4px}#maker header .btn{min-height:44px;background:rgba(19,42,79,.86);color:#fff}#maker header .btn[aria-pressed=true]{background:var(--gold);color:#3a2a05}
+#maker section{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:rgba(16,34,66,.93);border-radius:18px 18px 0 0;display:grid;gap:10px}
+#title.mk{background:none!important}#mkTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px}#mkTabs button{background:none;min-height:44px;border-radius:9px;font-weight:700;font-size:15px;color:#fff}#mkTabs button[aria-pressed=true]{background:var(--gold);color:#3a2a05}
+#mkOpts{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;height:150px;overflow-y:auto}#mkOpts button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:700;font-size:14px;color:#fff;border:2px solid transparent}#mkOpts button[aria-pressed=true]{border-color:var(--gold);background:rgba(255,210,63,.24)}#mkOpts i{width:18px;height:18px;border-radius:50%;border:2px solid #fff}
+#maker .nm{justify-self:center;margin:0}#maker .row2{justify-content:center;margin:0}#maker .row2 .btn{min-height:48px;font-size:16px;padding:0 20px;background:rgba(255,255,255,.9)}#maker .row2 .primary{background:var(--gold);color:#3a2a05;flex:1;max-width:280px}
+@media(min-aspect-ratio:1/1){#maker section{left:auto;top:0;width:34%;min-width:300px;border-radius:18px 0 0 18px;align-content:center}#mkOpts{height:auto;max-height:46vh}}
+body.mk #hud,body.mk #labels{display:none!important}
 #title .row2{justify-content:center}
 #title .btn{min-height:48px;font-size:16px;padding:0 22px}
 #title .btn.primary{background:var(--gold);color:#3a2a05;box-shadow:0 3px 0 #b07a12}
@@ -213,16 +221,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <div id="title">
   <div id="tSnd"><button id="tVolBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>聲音</button><div id="tVol" hidden></div></div>
-  <div class="tt">
+  <div class="tt" id="ttBox">
     <h1>星屑大陸</h1>
     <p class="sub">網頁 3D RPG・單人冒險，也能和朋友連線</p>
     <div id="cards"></div><div id="cInfo"></div>
-    <label class="nm">角色名稱 <input id="pname" maxlength="10" value="冒險者" autocomplete="off"></label>
     <div class="row2"><button id="newBtn" class="btn primary">開始冒險</button><button id="contBtn" class="btn" hidden></button><button id="slotBtn" class="btn">存檔</button></div>
     <p class="help" id="loadTxt">載入中…</p>
   </div>
 </div>
 
+<div id="maker" hidden>
+  <div id="mkView"></div>
+  <header><b id="mkTitle"></b><button id="mkRnd" class="btn">隨機</button><button id="mkLash" class="btn" aria-pressed="false">長睫毛</button><button id="mkHat" class="btn" aria-pressed="true">帽子</button></header>
+  <section><nav id="mkTabs"></nav><div id="mkOpts"></div>
+    <label class="nm" id="mkNm">角色名稱 <input id="pname" maxlength="10" value="冒險者" autocomplete="off"></label>
+    <div class="row2"><button id="mkBack" class="btn"></button><button id="mkGo" class="btn primary"></button></div></section>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById('ldTxt').textContent='載入失敗，請檢查網路後重新整理'"></script>
 <script>
 (async()=>{
@@ -333,6 +347,18 @@ const ITEMS={
   x1f:{name:'鉚釘拳套',type:'weapon',cls:'monk',atk:19,price:650},
   x2f:{name:'秘銀拳套',type:'weapon',cls:'monk',atk:53,price:7200},
   x3f:{name:'星鋼拳套',type:'weapon',cls:'monk',atk:113,price:36000},
+  y1s:{name:'霜晶長劍',type:'weapon',cls:'sword',atk:102,price:15000,col:0x9fe0ff},
+  y2s:{name:'星界神劍',type:'weapon',cls:'sword',atk:205,price:60000,col:0x9a7cf0},
+  y1m:{name:'霜晶法杖',type:'weapon',cls:'mage',matk:98,price:15000,col:0x9fe0ff},
+  y2m:{name:'星界法杖',type:'weapon',cls:'mage',matk:198,price:60000,col:0x9a7cf0},
+  y1a:{name:'霜晶長弓',type:'weapon',cls:'archer',atk:98,price:15000,col:0x9fe0ff},
+  y2a:{name:'星界神弓',type:'weapon',cls:'archer',atk:198,price:60000,col:0x9a7cf0},
+  y1t:{name:'霜晶雙刃',type:'weapon',cls:'thief',atk:91,price:15000,col:0x9fe0ff},
+  y2t:{name:'星界雙刃',type:'weapon',cls:'thief',atk:185,price:60000,col:0x9a7cf0},
+  y1p:{name:'霜晶聖杖',type:'weapon',cls:'priest',matk:94,price:15000,col:0x9fe0ff},
+  y2p:{name:'星界聖杖',type:'weapon',cls:'priest',matk:190,price:60000,col:0x9a7cf0},
+  y1f:{name:'霜晶拳套',type:'weapon',cls:'monk',atk:95,price:15000,col:0x9fe0ff},
+  y2f:{name:'星界拳套',type:'weapon',cls:'monk',atk:193,price:60000,col:0x9a7cf0},
   cloth:{name:'布衣',type:'armor',def:1,price:20},
   armor1:{name:'皮甲',type:'armor',def:6,price:400},
   armor1b:{name:'鎖子甲',type:'armor',def:10,hp:20,price:850},
@@ -343,24 +369,62 @@ const ITEMS={
   cap2:{name:'冒險者草帽',type:'head',def:4,hp:40,price:850},
   bunnyhat:{name:'雪兔耳帽',type:'head',def:4,hp:70,price:900},
   crown:{name:'古樹之冠',type:'head',def:7,hp:120,price:3000},
-  hornhat:{name:'龍角冠',type:'head',def:14,hp:260,price:9000}
+  hornhat:{name:'龍角冠',type:'head',def:14,hp:260,price:9000},
+  catear:{name:'貓耳髮箍',type:'head',def:2,flee:.03,price:1200,col:0x3b3440},
+  flower:{name:'花冠',type:'head',def:2,sp:35,price:1200,col:0xff8fb0},
+  ribbon:{name:'大蝴蝶結',type:'head',def:3,crit:.03,price:1600,col:0xe8475f},
+  goggle:{name:'飛行護目鏡',type:'head',def:4,hit:.04,price:2200,col:0xb8793a},
+  helm:{name:'騎士頭盔',type:'head',def:9,hp:90,price:4800,col:0xc6ccda},
+  halo:{name:'天使光環',type:'head',def:8,hp:120,sp:80,price:16000,col:0xffe88a},
+  glove1:{name:'布手套',type:'hand',def:1,price:150,col:0xf4efe6},
+  glove2:{name:'皮手套',type:'hand',def:3,price:700,col:0x8f5a36},
+  glove3:{name:'鐵護手',type:'hand',def:6,hp:30,price:2800,col:0xc6ccda},
+  glove4:{name:'秘銀護手',type:'hand',def:9,atk:6,matk:6,price:8500,col:0xbfe0f4},
+  glove5:{name:'龍鱗護手',type:'hand',def:13,atk:12,matk:12,price:15000,col:0xb8392f},
+  shoe1:{name:'布鞋',type:'foot',def:1,price:150,col:0xe8dcc4},
+  shoe2:{name:'旅人皮靴',type:'foot',def:3,spd:.15,price:700,col:0x7d5238},
+  shoe3:{name:'鐵脛靴',type:'foot',def:7,hp:40,price:2800,col:0x8a92a6},
+  shoe4:{name:'雪兔絨靴',type:'foot',def:5,hp:60,flee:.03,price:3200,col:0xb4daf0},
+  shoe5:{name:'疾風翼靴',type:'foot',def:6,spd:.5,price:9000,col:0x3f9f8a},
+  shoe6:{name:'龍鱗靴',type:'foot',def:13,hp:110,spd:.25,price:15000,col:0xb8392f},
+  ear1:{name:'藍晶耳環',type:'ear',sp:30,price:500,col:0x4f8fe8},
+  ear2:{name:'紅寶石耳環',type:'ear',hp:60,price:900,col:0xe0303f},
+  ear3:{name:'星星耳環',type:'ear',matk:8,sp:30,price:2600,col:0xffd35a},
+  ear4:{name:'月牙耳環',type:'ear',crit:.05,price:3600,col:0xdfe6ff},
+  ear5:{name:'雪晶耳環',type:'ear',matk:12,sp:80,price:5000,col:0x7fd8ff},
+  ear6:{name:'炎龍耳環',type:'ear',atk:14,crit:.05,price:14000,col:0xff5a2e},
+  ring1:{name:'銅戒指',type:'ring',hp:25,price:300,col:0xc98a50},
+  ring2:{name:'力量之戒',type:'ring',atk:7,price:2200,col:0xe0303f},
+  ring3:{name:'智慧之戒',type:'ring',matk:7,price:2200,col:0x6f6af0},
+  ring4:{name:'敏捷之戒',type:'ring',flee:.03,crit:.03,price:2600,col:0x5fd8a0},
+  ring5:{name:'古樹之戒',type:'ring',def:4,hp:120,price:6000,col:0x5fe07a},
+  ring6:{name:'龍心戒指',type:'ring',atk:16,matk:16,hp:150,price:18000,col:0xff7a3a},
+  suit1:{name:'海軍學院服',type:'suit',price:1500,col:0x2f4a86},
+  suit2:{name:'櫻花祭典服',type:'suit',price:2500,col:0xf9bccd},
+  suit3:{name:'向日葵小裝',type:'suit',price:2500,col:0xffd45f},
+  suit4:{name:'雪國絨毛裝',type:'suit',price:3500,col:0xa9d6f0},
+  suit5:{name:'森林精靈裝',type:'suit',price:3500,col:0x6fa852},
+  suit6:{name:'星夜魔法裝',type:'suit',price:6000,col:0x333a78},
+  suit7:{name:'玫瑰騎士裝',type:'suit',price:6000,col:0x8c1f35}
 };
-for(const k in ITEMS){const it=ITEMS[k];if(!it.col)it.col=it.type==='weapon'?0xd8dde6:it.type==='head'?0xe0b84a:0xb08a5a;if(!it.desc)it.desc=[it.atk&&`攻擊 +${it.atk}`,it.matk&&`魔攻 +${it.matk}`,it.def&&`防禦 +${it.def}`,it.hp&&`HP +${it.hp}`,it.cls&&`${CLASSES[it.cls].name}專用`].filter(Boolean).join('・')}
+const pct=(n,v)=>v&&`${n} +${Math.round(v*100)}%`,descOf=o=>[o.atk&&`攻擊 +${o.atk}`,o.matk&&`魔攻 +${o.matk}`,o.def&&`防禦 +${o.def}`,o.hp&&`HP +${o.hp}`,o.sp&&`SP +${o.sp}`,pct('暴擊',o.crit),pct('迴避',o.flee),pct('命中',o.hit),pct('跑速',o.spd&&o.spd/4.6),o.type==='suit'&&'只改變外觀，能力照樣看裝備',o.cls&&`${CLASSES[o.cls].name}專用`].filter(Boolean).join('・');
+for(const k in ITEMS){const it=ITEMS[k];if(!it.col)it.col=it.type==='weapon'?0xd8dde6:it.type==='head'?0xe0b84a:0xb08a5a;if(!it.desc)it.desc=descOf(it)}
+const REFI=['weapon','armor','head','hand','foot'];
 /* 精煉過的裝備是獨立的道具：w2s+3 */
-for(const id of Object.keys(ITEMS)){const it=ITEMS[id];if(!['weapon','armor','head'].includes(it.type))continue;it.base=id;it.price0=it.price;const v=it.atk||it.matk,up=v?1+v*.06:1+(it.def||0)*.08;for(let r=1;r<=10;r++){const o={...it,rf:r,name:`+${r} ${it.name}`,price:Math.round(it.price+clamp(it.price*.06,40,900)*r*r*.35)};if(it.atk)o.atk=it.atk+Math.round(up*r);if(it.matk)o.matk=it.matk+Math.round(up*r);if(it.def)o.def=it.def+Math.round(up*r);o.desc=[o.atk&&`攻擊 +${o.atk}`,o.matk&&`魔攻 +${o.matk}`,o.def&&`防禦 +${o.def}`,o.hp&&`HP +${o.hp}`,o.cls&&`${CLASSES[o.cls].name}專用`].filter(Boolean).join('・');ITEMS[id+'+'+r]=o}}
+for(const id of Object.keys(ITEMS)){const it=ITEMS[id];if(!REFI.includes(it.type))continue;it.base=id;it.price0=it.price;const v=it.type==='weapon'&&(it.atk||it.matk),up=v?1+v*.06:1+(it.def||0)*.08;for(let r=1;r<=10;r++){const o={...it,rf:r,name:`+${r} ${it.name}`,price:Math.round(it.price+clamp(it.price*.06,40,900)*r*r*.35)};if(v&&it.atk)o.atk=it.atk+Math.round(up*r);if(v&&it.matk)o.matk=it.matk+Math.round(up*r);if(it.def)o.def=it.def+Math.round(up*r);o.desc=descOf(o);ITEMS[id+'+'+r]=o}}
 const sellPrice=id=>ITEMS[id].sell||(ITEMS[id].type==='etc')?ITEMS[id].sell||ITEMS[id].price:Math.floor(ITEMS[id].price/2);
-const SLOT={weapon:'武器',armor:'身體',head:'頭部'};
+const SLOT={weapon:'武器',armor:'身體',head:'頭部',hand:'手套',foot:'鞋子',ear:'耳環',ring:'戒指',suit:'時裝'},KIND={use:'藥水與道具',...SLOT,armor:'防具',head:'帽子與髮飾',etc:'材料'};
 const MONS={
-  shroom:{name:'蘑菇仔',lv:1,hp:30,atk:5,def:0,exp:7,spd:1.6,aspd:1.8,r:.6,h:1.5,build:'shroom',drops:[['spore',.7],['potion',.2],['cap',.02]]},
-  hog:{name:'刺刺蝟',lv:4,hp:75,atk:10,def:2,exp:18,spd:2.2,aspd:1.6,r:.7,h:1.4,build:'hog',drops:[['spike',.6],['potion',.25],['cap',.05]]},
-  rock:{name:'小石怪',lv:8,hp:170,atk:17,def:6,exp:40,spd:1.5,aspd:2,r:.9,h:2.5,build:'rock',drops:[['stone',.6],['potion',.3],['bluepot',.12],['ore',.3],['armor1',.04]]},
-  wolf:{name:'灰狼',lv:12,hp:270,atk:27,def:5,exp:75,spd:3.8,aspd:1.3,r:.8,h:1.9,aggro:1,build:'wolf',drops:[['pelt',.6],['hipotion',.15],['bluepot',.15],['ore',.15],['W2',.03],['armor2',.04]]},
-  boss:{name:'古樹巨人',lv:20,hp:3200,atk:55,def:12,exp:1200,spd:2.2,aspd:1.9,r:2.2,h:8.6,aggro:1,boss:1,respawn:90,build:'boss',drops:[['W3',1],['crown',.6],['gem',1],['ore',1],['ore',1],['hipotion',1],['hipotion',1]]},
-  bunny:{name:'雪角兔',lv:22,hp:640,atk:44,def:9,exp:200,spd:3.2,aspd:1.5,r:.75,h:1.9,drops:[['snowfur',.6],['hipotion',.22],['bluepot',.2],['ore',.18],['bunnyhat',.05]]},
-  wisp:{name:'冰霜幽靈',lv:26,hp:780,atk:56,def:6,exp:280,spd:2.8,aspd:1.6,r:.8,h:2.1,aggro:1,drops:[['iceshard',.6],['hipotion',.2],['bluepot',.3],['ore',.18],['armor2',.05]]},
-  magma:{name:'熔岩怪',lv:30,hp:1300,atk:66,def:20,exp:390,spd:1.9,aspd:1.9,r:1,h:1.5,drops:[['magcore',.6],['ore',.3],['xpotion',.14],['hipotion',.2]]},
-  drake:{name:'火蜥蜴',lv:35,hp:1600,atk:86,def:14,exp:560,spd:4,aspd:1.3,r:1.1,h:1.5,aggro:1,drops:[['scale',.6],['ore',.25],['xpotion',.18],['bluepot',.25],['armor3',.01]]},
-  dragon:{name:'熔岩巨龍',lv:45,hp:17000,atk:128,def:26,exp:9500,spd:2.5,aspd:2,r:2.8,h:9,aggro:1,boss:1,respawn:180,drops:[['W4',1],['armor3',.6],['hornhat',.6],['dheart',1],['xpotion',1],['xpotion',1]]}
+  shroom:{name:'蘑菇仔',lv:1,hp:30,atk:5,def:0,exp:7,spd:1.6,aspd:1.8,r:.6,h:1.5,build:'shroom',drops:[['spore',.7],['potion',.2],['cap',.02],['glove1',.02],['ring1',.02]]},
+  hog:{name:'刺刺蝟',lv:4,hp:75,atk:10,def:2,exp:18,spd:2.2,aspd:1.6,r:.7,h:1.4,build:'hog',drops:[['spike',.6],['potion',.25],['cap',.05],['shoe1',.03],['ear1',.02]]},
+  rock:{name:'小石怪',lv:8,hp:170,atk:17,def:6,exp:40,spd:1.5,aspd:2,r:.9,h:2.5,build:'rock',drops:[['stone',.6],['potion',.3],['bluepot',.12],['ore',.3],['armor1',.04],['glove2',.03],['ear2',.015]]},
+  wolf:{name:'灰狼',lv:12,hp:270,atk:27,def:5,exp:75,spd:3.8,aspd:1.3,r:.8,h:1.9,aggro:1,build:'wolf',drops:[['pelt',.6],['hipotion',.15],['bluepot',.15],['ore',.15],['W2',.03],['armor2',.04],['shoe2',.03],['catear',.01]]},
+  boss:{name:'古樹巨人',lv:20,hp:3200,atk:55,def:12,exp:1200,spd:2.2,aspd:1.9,r:2.2,h:8.6,aggro:1,boss:1,respawn:90,build:'boss',drops:[['W3',1],['crown',.6],['ring5',.5],['gem',1],['ore',1],['ore',1],['hipotion',1],['hipotion',1]]},
+  bunny:{name:'雪角兔',lv:22,hp:640,atk:44,def:9,exp:200,spd:3.2,aspd:1.5,r:.75,h:1.9,drops:[['snowfur',.6],['hipotion',.22],['bluepot',.2],['ore',.18],['bunnyhat',.05],['shoe4',.03]]},
+  wisp:{name:'冰霜幽靈',lv:26,hp:780,atk:56,def:6,exp:280,spd:2.8,aspd:1.6,r:.8,h:2.1,aggro:1,drops:[['iceshard',.6],['hipotion',.2],['bluepot',.3],['ore',.18],['armor2',.05],['ear5',.03],['Y1',.012]]},
+  magma:{name:'熔岩怪',lv:30,hp:1300,atk:66,def:20,exp:390,spd:1.9,aspd:1.9,r:1,h:1.5,drops:[['magcore',.6],['ore',.3],['xpotion',.14],['hipotion',.2],['glove3',.03],['shoe3',.03]]},
+  drake:{name:'火蜥蜴',lv:35,hp:1600,atk:86,def:14,exp:560,spd:4,aspd:1.3,r:1.1,h:1.5,aggro:1,drops:[['scale',.6],['ore',.25],['xpotion',.18],['bluepot',.25],['armor3',.01],['Y1',.015],['glove5',.008],['shoe6',.008]]},
+  dragon:{name:'熔岩巨龍',lv:45,hp:17000,atk:128,def:26,exp:9500,spd:2.5,aspd:2,r:2.8,h:9,aggro:1,boss:1,respawn:180,drops:[['W4',1],['Y2',.12],['ring6',.4],['ear6',.35],['halo',.1],['armor3',.6],['hornhat',.6],['dheart',1],['xpotion',1],['xpotion',1]]}
 };
 const SPAWN={shroom:[11,14,36],hog:[7,10,30],rock:[8,-17,7],wolf:[9,-48,-23],boss:[1,-60,-60],bunny:[11,-104,-79],wisp:[9,-127,-100],magma:[9,-152,-133],drake:[8,-186,-148],dragon:[1,-176,-176]};
 const ZN=-188,GATEZ=-72.4,ARENA=-176;
@@ -458,20 +522,20 @@ const barrier=new THREE.Mesh(new THREE.PlaneGeometry(7.2,4.4),new THREE.ShaderMa
 scene.background=K3.FOGC.value;const fogTo=new THREE.Color(0x9fd3f2),SKY=new THREE.Color(0x9fd3f2);
 /* ---------- 3D 角色 ---------- */
 const HL=LITE?.4:.5,NL=LITE?.3:.42,ACT={};
-const dropActor=a=>{a.hero.parent&&a.hero.parent.remove(a.hero);if(a.trail){scene.remove(a.trail);a.trail.geometry.dispose()}a.hero.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})};
-function wearLook(first){const a=K3.geared(S.cls,S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:.5},S.job);if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();a.faces(t=>renderer.initTexture(t));if(!first)NET.send({t:'look',look:NET.lookOf()})}
-function hero3d(cls){const a=ACT[cls]||(ACT[cls]=K3.human(cls,{LOD:cls in CLASSES?HL:NL,scale:.375,ow:.013,det:.3,res:LITE?.375:.5})),g=new THREE.Group();g.rotation.order='YXZ';g.add(a.hero);if(a.trail)scene.add(a.trail);if(cls in CLASSES)a.xray();const b=blob(.75);g.add(b);return{g,p:null,k3:a,b}}
+const dropActor=a=>{a.hero.parent&&a.hero.parent.remove(a.hero);if(a.trail){scene.remove(a.trail);a.trail.geometry.dispose()}a.freeFaces&&a.freeFaces();a.hero.traverse(o=>{if(o.isMesh){if(o.skeleton)o.skeleton.dispose();o.geometry.dispose();o.material.dispose()}})};
+function wearLook(first){const a=K3.geared(S.cls,MK.on==='shop'?{...S.eq,suit:MK.suit}:S.eq,{LOD:HL,scale:.375,ow:.013,det:.3,res:LITE?.375:.5},S.job,MK.on==='shop'?MK.str:S.lk);if(P.k3)dropActor(P.k3);P.k3=a;P.g.add(a.hero);if(a.trail)scene.add(a.trail);a.xray();a.faces(t=>renderer.initTexture(t));if(!first)NET.send({t:'look',look:NET.lookOf()})}
+function hero3d(cls,lk){const a=ACT[cls]||(ACT[cls]=(cls in CLASSES?(c,o)=>K3.geared(c,{weapon:'w1'+CLASSES[c].k,armor:'cloth',head:null},o,0,lk):K3.human)(cls,{LOD:cls in CLASSES?HL:NL,scale:.375,ow:.013,det:.3,res:LITE?.375:.5})),g=new THREE.Group();g.rotation.order='YXZ';g.add(a.hero);if(a.trail)scene.add(a.trail);if(cls in CLASSES)a.xray();const b=blob(.75);g.add(b);return{g,p:null,k3:a,b}}
 
 /* ---------- 狀態 ---------- */
 let S=null,D=null,P=null,mode='title',now=0,shake=0,curZone='',sel='sword';
 const mons=[],npcs=[],drops=[],projs=[],fxs=[],floats=[],pickables=[];
 const labels=$('labels');
 function newSave(cls,name){const c=CLASSES[cls];return{v:1,cls,name,lv:1,exp:0,stats:{...c.stat},pts:0,skp:0,skills:Object.fromEntries(c.skills.map((k,i)=>[k,i?0:1])),hp:9999,sp:9999,gold:50,inv:[{id:'potion',n:6}],eq:{weapon:'w1'+c.k,armor:'cloth',head:null},pos:[0,43],boss:0,dragon:0,job:0,zones:{},q:{a:{},d:{}}}}
-function calc(){const c=CLASSES[S.cls],st=S.stats,w=ITEMS[S.eq.weapon]||{},a=ITEMS[S.eq.armor]||{},h=ITEMS[S.eq.head]||{};
+function calc(){const c=CLASSES[S.cls],st=S.stats,E=Object.values(S.eq).map(k=>ITEMS[k]).filter(Boolean),g=k=>E.reduce((n,e)=>n+(e[k]||0),0);
   const J=S.job?1.12:1,bf=id=>P&&P.bf&&P.bf[id]>now,B=(bf('bless')?1.2:1)*(bf('focus')?1.25:1);
-  return{maxhp:Math.round((S.job?1.18:1)*(c.hp+S.lv*c.hpL+st.vit*8)+(a.hp||0)+(h.hp||0)),maxsp:Math.round((S.job?1.2:1)*(c.sp+S.lv*c.spL+st.int*4)),
-    atk:Math.round(J*B*((w.atk||0)+(S.cls==='archer'?st.dex*2+st.str*.5:S.cls==='thief'?st.str*1.7+st.agi*.5+st.dex*.3:st.str*2+st.dex*.5)+S.lv)),matk:Math.round(J*B*((w.matk||0)+st.int*3+S.lv)),
-    def:Math.round(J*((a.def||0)+(h.def||0)+st.vit*.5)),aspd:Math.max(.42,(S.cls==='thief'?1.3:S.cls==='monk'?1.4:1.5)-st.agi*.022)*(bf('haste')?.62:1),hit:Math.min(.98,.8+st.dex*.008),flee:Math.min(.6,st.agi*.01+(bf('veil')?.15:0)),crit:Math.min(.8,Math.min(.4,.03+st.agi*(S.cls==='thief'?.007:.004))+(bf('veil')?.35:0)),spd:4.6+st.agi*.03}}
+  return{maxhp:Math.round((S.job?1.18:1)*(c.hp+S.lv*c.hpL+st.vit*8)+g('hp')),maxsp:Math.round((S.job?1.2:1)*(c.sp+S.lv*c.spL+st.int*4)+g('sp')),
+    atk:Math.round(J*B*(g('atk')+(S.cls==='archer'?st.dex*2+st.str*.5:S.cls==='thief'?st.str*1.7+st.agi*.5+st.dex*.3:st.str*2+st.dex*.5)+S.lv)),matk:Math.round(J*B*(g('matk')+st.int*3+S.lv)),
+    def:Math.round(J*(g('def')+st.vit*.5)),aspd:Math.max(.42,(S.cls==='thief'?1.3:S.cls==='monk'?1.4:1.5)-st.agi*.022)*(bf('haste')?.62:1),hit:Math.min(.98,.8+st.dex*.008+g('hit')),flee:Math.min(.6,st.agi*.01+g('flee')+(bf('veil')?.15:0)),crit:Math.min(.8,Math.min(.4,.03+st.agi*(S.cls==='thief'?.007:.004))+g('crit')+(bf('veil')?.35:0)),spd:4.6+st.agi*.03+g('spd')}}
 function recalc(){D=calc();S.hp=Math.min(S.hp,D.maxhp);S.sp=Math.min(S.sp,D.maxsp)}
 const count=id=>(S.inv.find(i=>i.id===id)||{n:0}).n;
 function addItem(id,n=1){const s=S.inv.find(i=>i.id===id);s?s.n+=n:S.inv.push({id,n})}
@@ -502,7 +566,7 @@ function makeNpc(kind,x,z,name,r=0){const h=hero3d(kind);h.g.position.set(x,0,z)
 loadTo(.36,'角色正在集合…');await frame();
 makeNpc('heal',-5,52,'治療師 莉娜');
 await frame();makeNpc('shop',5,52,'道具商 老馬');
-for(const[k,x,z,n,r]of[['capt',6.2,40.9,'守衛隊長 葛蘭'],['weap',-25.5,47.2,'武器商 凱爾'],['smith',-34.1,45.6,'鐵匠 巴隆',.9],['guild',25.5,47.2,'公會櫃台 艾琳'],['armo',34.2,47.4,'防具商 蘿莎'],['schol',-25,53.2,'學者 伊文'],['mia',23.2,53.6,'小女孩 米亞'],['sage',-2.6,57.2,'轉職導師 奧菲']]){loadTo(ldP+.004);await frame();makeNpc(k,x,z,n,r)}
+for(const[k,x,z,n,r]of[['capt',6.2,40.9,'守衛隊長 葛蘭'],['weap',-25.5,47.2,'武器商 凱爾'],['smith',-34.1,45.6,'鐵匠 巴隆',.9],['guild',25.5,47.2,'公會櫃台 艾琳'],['armo',34.2,47.4,'防具商 蘿莎'],['schol',-25,53.2,'學者 伊文'],['mia',23.2,53.6,'小女孩 米亞'],['sage',-2.6,57.2,'轉職導師 奧菲'],['barb',-9.2,59.4,'造型師 芙蕾',.25]]){loadTo(ldP+.004);await frame();makeNpc(k,x,z,n,r)}
 
 /* 標題畫面角色 */
 const heroes=new THREE.Group();scene.add(heroes);const heroMap={};
@@ -531,6 +595,7 @@ function nearestMon(r){let best=null,bd=r;const p=P.g.position;for(const m of mo
 /*NET*/
 /*TOWN*/
 /*JOBS*/
+/*MAKER*/
 /* ---------- 戰鬥 ---------- */
 function aggro(m,who){if(!m.chasing||m.tgt==null){m.tgt=who==null?NET.id:who}if(!m.chasing){m.chasing=true;m.state='idle'}}
 function dealDamage(m,base,o={}){if(m.dead)return;let d=base*rnd(.9,1.1),crit=false;const h=m.d.h*(m.d.boss?.75:.8);
@@ -541,7 +606,7 @@ function dealDamage(m,base,o={}){if(m.dead)return;let d=base*rnd(.9,1.1),crit=fa
 function fell(m){m.dead=true;m.hp=0;m.chasing=false;m.tgt=null;m.respawnT=m.d.respawn||12;m.fade=0;m.lbl.style.display='none';if(P.target===m){P.target=null;P.pending=null}AU.fx('kill');if(m.d.boss){AU.fx('roar');burst(m.g.position.x,2,m.g.position.z,m.id==='dragon'?0xff8a3a:0x8dff6a,30,.3)}}
 function killMon(m){fell(m);if(NET.on){const by=Object.keys(m.by||{}).map(Number);NET.send({t:'k',i:NET.idx(m),by});const mine=by.includes(NET.id)||!by.length;m.by=null;if(!mine)return}reward(m)}
 function reward(m){QS.kill(m.id);BOT.kill();const p=m.g.position,gold=Math.round(rnd(m.d.lv*2,m.d.lv*4)*(m.d.lv>20?1.5:1)+(m.d.boss?(m.id==='dragon'?5000:500):0));S.gold+=gold;fText(p,'+'+gold+' 金','coin',1.2);AU.fx('coin');
-  m.d.drops.forEach(([id,ch])=>{if(Math.random()<ch){let it=id;if(it[0]==='W')it='w'+it[1]+CLASSES[S.cls].k;spawnDrop(it,p)}});
+  m.d.drops.forEach(([id,ch])=>{if(Math.random()<ch){let it=id;if(/^[WY]/.test(it))it=it[0].toLowerCase()+it[1]+CLASSES[S.cls].k;spawnDrop(it,p)}});
   if(m.id==='boss'){const first=!S.boss;S.boss=(S.boss||0)+1;toast('擊敗古樹巨人！');log('古樹巨人倒下了！祭壇上散落著寶物。','boss');if(first)setTimeout(()=>log('祭壇北邊的結界消失了，雪原的路通了！','gold'),1800)}
   if(m.id==='dragon'){S.dragon=(S.dragon||0)+1;toast('擊敗熔岩巨龍！');log('熔岩巨龍倒下了！你是星屑大陸的英雄！','boss')}
   gainExp(m.d.exp,m.d.name);save()}
@@ -602,7 +667,7 @@ function unequip(slot){if(slot==='weapon'){log('武器不能卸下','warn');retu
 const tmp=new THREE.Vector3(),look=new THREE.Vector3(),tv=new THREE.Vector3();
 const camOff={near:new THREE.Vector3(0,12,10),far:new THREE.Vector3(0,19,16)};let zoom='near';
 const camK=()=>camera.aspect<.8?1.45:1;
-function camSnap(){camF.copy(P.g.position);camV.set(0,0,0);camB.set(0,0,0);bossT=0;camO.copy(camOff[zoom]).multiplyScalar(camK());camPut()}
+function camSnap(){camera.clearViewOffset();camF.copy(P.g.position);camV.set(0,0,0);camB.set(0,0,0);bossT=0;camO.copy(camOff[zoom]).multiplyScalar(camK());camPut()}
 /* 走路自動繞開障礙物：直線走得通就直走，走不通才在半格大小的格子上找路 */
 const PATH=(()=>{const X0=-43,Z1=64,C=.5,W=173;let H=0,z0=0,G=null,g,from,mark,gen=0,way=null,goal=null,at=-9;
   const free=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1e-6;for(const c of colliders){const t=clamp(((c.x-a.x)*dx+(c.z-a.z)*dz)/l2,0,1),ex=a.x+dx*t-c.x,ez=a.z+dz*t-c.z,m=c.r+.37;if(ex*ex+ez*ez<m*m)return false}return true};
@@ -675,14 +740,14 @@ const camB=new THREE.Vector3(),camF=new THREE.Vector3(),camV=new THREE.Vector3()
 /* 平滑追趕（有緩起緩停與最高速度） */
 function damp(c,g,v,st,mx,dt){const w=2/st,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),cap=mx*st;for(const k of['x','z']){const d=clamp(c[k]-g[k],-cap,cap),q=(v[k]+w*d)*dt;v[k]=(v[k]-w*q)*e;c[k]=c[k]-d+(d+q)*e}}
 function camPut(){camera.position.set(camF.x+camO.x,camO.y,camF.z+camO.z);look.set(camF.x,1,camF.z);camera.lookAt(look)}
-function updCam(dt){const T=P.target,bt=T&&!T.dead&&T.d.boss&&S.hp>0;bossT=bt?1.5:Math.max(0,bossT-dt);const far=bossT>0;
+function updCam(dt){if(MK.on){P.g.rotation.y=MK.rot;MK.cam(P.g,dt);return}const T=P.target,bt=T&&!T.dead&&T.d.boss&&S.hp>0;bossT=bt?1.5:Math.max(0,bossT-dt);const far=bossT>0;
   tmp.set(0,0,0);if(bt)tmp.copy(T.g.position).sub(P.g.position).multiplyScalar(.5).clampLength(0,5.5);else if(far)tmp.copy(camB);camB.lerp(tmp,1-Math.pow(.2,dt));
   /* 角色在小範圍內移動時鏡頭不動，換目標、走位才不會一直晃 */
   camG.copy(P.g.position).add(camB);const dx=camG.x-camF.x,dz=camG.z-camF.z,l=Math.hypot(dx,dz),dead=.55;if(l>dead){camG.x-=dx/l*dead;camG.z-=dz/l*dead}else camG.copy(camF);
   damp(camF,camG,camV,.26,14,dt);const o=camOff[far?'far':zoom],k=camK()*(far?1.12:1);tmp.copy(o).multiplyScalar(k);camO.lerp(tmp,1-Math.pow(.06,dt));camPut();
   if(shake>0){shake-=dt;if(shOn){const a=Math.min(.35,shake)*.55;camera.position.x+=Math.sin(now*47)*a;camera.position.y+=Math.sin(now*39+1)*a}}}
 let tAng=0;
-function titleCam(dt){tAng+=dt;const a=Math.sin(tAng*.18)*.5,d=clamp(2.9/(.364*camera.aspect),13,17);camera.position.set(Math.sin(a)*d,3.2,34-Math.cos(a)*d);camera.lookAt(0,-.2-d*.07,34);
+function titleCam(dt){tAng+=dt;if(MK.on){const h=heroMap[sel];if(h){h.g.rotation.y=MK.rot;if(h.k3.hero.parent!==h.g)h.g.add(h.k3.hero);h.k3.update(dt,'idle');MK.cam(h.g,dt)}return}camera.clearViewOffset();const a=Math.sin(tAng*.18)*.5,d=clamp(2.9/(.364*camera.aspect),13,17);camera.position.set(Math.sin(a)*d,3.2,34-Math.cos(a)*d);camera.lookAt(0,-.2-d*.07,34);
   for(const k in heroMap){const h=heroMap[k],on=k===sel;h.g.rotation.y=PI+(on?Math.sin(tAng*2)*.25:0);if(h.k3.hero.parent!==h.g)h.g.add(h.k3.hero);h.k3.update(dt,on?'win':'idle')}for(const n of npcs)n.k3.update(dt,'idle')}
 const scr=(x,y,z)=>{tv.set(x,y,z).project(camera);return tv.z<1&&tv.z>-1&&Math.abs(tv.x)<1.2&&Math.abs(tv.y)<1.2?[(tv.x+1)/2*wrap.clientWidth,(1-tv.y)/2*wrap.clientHeight]:null};
 function place(el,s,dy=0){if(!s){if(el.style.display!=='none')el.style.display='none';return}if(el.style.display==='none')el.style.display='';el.style.transform=`translate(${s[0]|0}px,${(s[1]+dy)|0}px) translate(-50%,-100%)`}
@@ -729,20 +794,20 @@ function renderSheet(){document.querySelectorAll('#tabs button').forEach(b=>b.cl
   else if(tab==='set')el.innerHTML=setHtml();
   else if(tab==='quest')el.innerHTML=questTab();
   else{const eqRows=Object.keys(SLOT).map(s=>{const id=S.eq[s],it=id&&ITEMS[id];return`<div class="it"><span class="ic" style="background:${it?hex(it.col):'#e8e1cf'}"></span><div><b>${it?it.name:'（空）'}<em>${SLOT[s]}</em></b><small>${it?it.desc:''}</small></div><div class="acts">${it&&s!=='weapon'?`<button class="btn" data-uneq="${s}">卸下</button>`:''}</div></div>`}).join('');
-    const inv=S.inv.length?S.inv.map(({id,n})=>{const it=ITEMS[id],act=it.type==='use'?`<button class="btn primary" data-use="${id}">使用</button>`:it.type!=='etc'?`<button class="btn primary" data-eq="${id}" ${it.cls&&it.cls!==S.cls?'disabled':''}>裝備</button>`:'';
-      return`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>×${n}</em></b><small>${it.desc}</small></div><div class="acts">${act}</div></div>`}).join(''):'<p class="empty">背包是空的</p>';
-    el.innerHTML=`<div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣</div><h3>裝備</h3>${eqRows}<h3>道具</h3>${inv}`}}
+    const KO=Object.keys(KIND);let tp='';const inv=S.inv.length?[...S.inv].sort((a,b)=>KO.indexOf(ITEMS[a.id].type)-KO.indexOf(ITEMS[b.id].type)).map(({id,n})=>{const it=ITEMS[id],act=it.type==='use'?`<button class="btn primary" data-use="${id}">使用</button>`:it.type!=='etc'?`<button class="btn primary" data-eq="${id}" ${it.cls&&it.cls!==S.cls?'disabled':''}>裝備</button>`:'',hd=it.type!==tp?`<h3>${KIND[tp=it.type]}</h3>`:'';
+      return hd+`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>×${n}</em></b><small>${it.desc}${it.type in SLOT&&it.type!=='suit'?cmp(it):''}</small></div><div class="acts">${act}</div></div>`}).join(''):'<p class="empty">背包是空的</p>';
+    el.innerHTML=`<div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣</div><h3>裝備</h3>${eqRows}${inv}`}}
 const sldr=(k,t)=>`<label class="rng"><span>${t}</span><input type="range" min="0" max="100" step="5" value="${Math.round(AU.get(k)*100)}" data-vol="${k}"><output>${Math.round(AU.get(k)*100)}</output></label>`;
 let shOn=1;try{shOn=localStorage.getItem('stardust-rpg-shake')==='0'?0:1}catch(e){}
 const qBoot=qSet,setHtml=()=>`<h3>聲音</h3>${sldr('m','音樂')}${sldr('s','音效')}<h3>畫質</h3><div class="chips">${[['auto','自動'],['low','省電'],['mid','標準'],['high','精細']].map(([k,t])=>`<button class="chip${qSet===k?' on':''}" data-ql="${k}">${t}</button>`).join('')}</div><p class="empty">現在用的是「${{low:'省電',mid:'標準',high:'精細'}[QUAL]}」。手機自動用省電，比較不燙也比較穩。${qSet!==qBoot?'<b>新設定會在重新整理後生效。</b>':''}</p><h3>畫面震動</h3><div class="chips">${[[1,'開'],[0,'關']].map(([k,t])=>`<button class="chip${shOn===k?' on':''}" data-shk="${k}">${t}</button>`).join('')}</div><p class="empty">只有首領砸地時會震。容易頭暈可以關掉。</p><h3>存檔</h3><p class="empty">目前在第 ${slot+1} 個存檔欄，遊戲會自動存檔。存檔只留在這個瀏覽器裡，換手機或換網址前先匯出。</p><div class="row2"><button class="btn primary" data-act="export">匯出這個角色</button><button class="btn" data-act="title">存檔並回到標題</button></div><h3>鍵盤操作</h3><p class="empty">1～4 技能・Q 喝 HP・W 喝 SP・A 自動打怪・X 坐下・Z 切換視角・S 狀態・K 技能・I 背包・J 任務・Enter 聊天</p>`;
-function openNpc(n){AU.fx('ui');dlgKind='npc';P.dest=null;P.sit=false;tk2={npc:n.kind};face(n.g.position);if(n.kind==='heal')renderHeal();else if(n.kind==='smith'){refMsg='';renderSmith()}else if(STOCK[n.kind]){shopNpc=n;shopTab='buy';renderShop()}else{dlgKind='talk';renderTalk()}$('dlg').hidden=false;$('dlgBody').scrollTop=0}
+function openNpc(n){AU.fx('ui');dlgKind='npc';P.dest=null;P.sit=false;tk2={npc:n.kind};face(n.g.position);if(n.kind==='barb'){MK.open('shop',S.cls);return}if(n.kind==='heal')renderHeal();else if(n.kind==='smith'){refMsg='';renderSmith()}else if(STOCK[n.kind]){shopNpc=n;shopTab='buy';renderShop()}else{dlgKind='talk';renderTalk()}$('dlg').hidden=false;$('dlgBody').scrollTop=0}
 let shopNpc=null;
 function renderHeal(){$('dlgTitle').textContent='治療師 莉娜';$('dlgBody').innerHTML=`<p class="say">「旅途辛苦了，${esc(S.name)}！讓我幫你恢復體力，順便把冒險紀錄記下來吧。」</p>
   <div class="row2"><button class="btn primary" data-act="heal">完全回復並存檔</button></div>${Object.keys(WARPS).some(z=>S.zones[z])?`<h3>傳送</h3><p class="empty">「你去過的地方，我可以直接送你過去。」每次 20 金</p><div class="row2">${Object.keys(WARPS).filter(z=>S.zones[z]).map(z=>`<button class="btn" data-warp="${z}" ${S.gold>=20?'':'disabled'}>${z}</button>`).join('')}</div>`:''}`}
-const cmp=it=>{if(!(it.type in SLOT)||(it.cls&&it.cls!==S.cls))return'';const o=ITEMS[S.eq[it.type]]||{},v=e=>e.atk||e.matk||e.def||0,d=v(it)-v(o);return`<span class="df ${d>0?'up':d<0?'dn':''}">${d>0?'比現在好 +'+d:d<0?'比現在差 '+d:'和現在一樣'}</span>`};
+const cmp=it=>{if(!REFI.includes(it.type)||(it.cls&&it.cls!==S.cls))return'';const o=ITEMS[S.eq[it.type]]||{},v=e=>e.atk||e.matk||e.def||0,d=v(it)-v(o);return`<span class="df ${d>0?'up':d<0?'dn':''}">${d>0?'比現在好 +'+d:d<0?'比現在差 '+d:'和現在一樣'}</span>`};
 function renderShop(){const nk=shopNpc.kind;$('dlgTitle').textContent=shopNpc.name;const k=CLASSES[S.cls].k;
-  let rows;if(shopTab==='buy'){rows=STOCK[nk](k).map(id=>{const it=ITEMS[id],u=it.type==='use';
-      return`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}</b><small>${it.desc}${cmp(it)}</small></div><div class="acts"><span class="pr">${it.price.toLocaleString()} 金</span><button class="btn primary" data-buy="${id}" data-n="1" ${S.gold>=it.price?'':'disabled'}>買</button>${u?`<button class="btn" data-buy="${id}" data-n="10" ${S.gold>=it.price*10?'':'disabled'}>×10</button>`:''}</div></div>`}).join('')}
+  let rows;if(shopTab==='buy'){let tp='';rows=STOCK[nk](k).map(id=>{const it=ITEMS[id],u=it.type==='use',hd=it.type!==tp?`<h3>${KIND[tp=it.type]}</h3>`:'';
+      return hd+`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}</b><small>${it.desc}${cmp(it)}</small></div><div class="acts"><span class="pr">${it.price.toLocaleString()} 金</span><button class="btn primary" data-buy="${id}" data-n="1" ${S.gold>=it.price?'':'disabled'}>買</button>${u?`<button class="btn" data-buy="${id}" data-n="10" ${S.gold>=it.price*10?'':'disabled'}>×10</button>`:''}</div></div>`}).join('')}
   else{rows=S.inv.length?S.inv.map(({id,n})=>{const it=ITEMS[id],p=sellPrice(id);return`<div class="it"><span class="ic" style="background:${hex(it.col)}"></span><div><b>${it.name}<em>×${n}</em></b><small>每個 ${p} 金</small></div><div class="acts"><button class="btn" data-sell="${id}" data-n="1">賣 1</button>${n>1?`<button class="btn primary" data-sell="${id}" data-n="${n}">全賣</button>`:''}</div></div>`}).join(''):'<p class="empty">沒有可以賣的東西</p>'}
   $('dlgBody').innerHTML=questRows(nk)+`<p class="say">${HELLO[nk]}</p><div class="row2" style="margin-bottom:8px"><button class="btn ${shopTab==='buy'?'primary':''}" data-shop="buy">購買</button><button class="btn ${shopTab==='sell'?'primary':''}" data-shop="sell">出售</button></div><div class="goldline"><span class="coin"></span>${S.gold.toLocaleString()} 金幣</div>${rows}`}
 
@@ -807,10 +872,10 @@ function snapshot(){if(!S||!P)return null;S.pos=[+P.g.position.x.toFixed(2),+P.g
 function save(){const s=snapshot();if(s){s.t=Date.now();if(!store.set(slot,s)&&!save.w){save.w=1;log('這個瀏覽器不能存檔，離開前請先匯出角色','warn')}}}
 /* 匯入的資料一律檢查過才用 */
 function cleanSave(o){if(!o||typeof o!=='object'||!Object.prototype.hasOwnProperty.call(CLASSES,o.cls))return null;const n=(v,a,b,d=a)=>{v=Math.floor(+v);return Number.isFinite(v)?clamp(v,a,b):d},b=newSave(o.cls,String(o.name||'冒險者').slice(0,10)),has=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(ITEMS,k);
-  b.lv=n(o.lv,1,99);b.exp=n(o.exp,0,1e7);b.gold=n(o.gold,0,1e9);b.pts=n(o.pts,0,500);b.skp=n(o.skp,0,200);b.hp=n(o.hp,1,99999);b.sp=n(o.sp,0,99999);b.boss=n(o.boss,0,1e6);b.dragon=n(o.dragon,0,1e6);b.job=o.job&&b.lv>=30?1:0;
+  b.lv=n(o.lv,1,99);b.exp=n(o.exp,0,1e7);b.gold=n(o.gold,0,1e9);b.pts=n(o.pts,0,500);b.skp=n(o.skp,0,200);b.hp=n(o.hp,1,99999);b.sp=n(o.sp,0,99999);b.boss=n(o.boss,0,1e6);b.dragon=n(o.dragon,0,1e6);b.job=o.job&&b.lv>=30?1:0;if(K3.lkOk(o.lk))b.lk=o.lk;
   for(const k in b.stats)b.stats[k]=n((o.stats||{})[k],1,99,b.stats[k]);for(const k in b.skills)b.skills[k]=n((o.skills||{})[k],0,10,b.skills[k]);
   if(Array.isArray(o.inv)){const m={};o.inv.slice(0,200).forEach(e=>{if(e&&has(e.id))m[e.id]=clamp((m[e.id]||0)+n(e.n,1,9999),1,9999)});b.inv=Object.keys(m).map(id=>({id,n:m[id]}))}
-  const e=o.eq||{};if(has(e.weapon)&&ITEMS[e.weapon].type==='weapon'&&ITEMS[e.weapon].cls===b.cls)b.eq.weapon=e.weapon;b.eq.armor=has(e.armor)&&ITEMS[e.armor].type==='armor'?e.armor:null;b.eq.head=has(e.head)&&ITEMS[e.head].type==='head'?e.head:null;
+  const e=o.eq||{};if(has(e.weapon)&&ITEMS[e.weapon].type==='weapon'&&ITEMS[e.weapon].cls===b.cls)b.eq.weapon=e.weapon;b.eq.armor=has(e.armor)&&ITEMS[e.armor].type==='armor'?e.armor:null;for(const k of['head','hand','foot','ear','ring','suit'])b.eq[k]=has(e[k])&&ITEMS[e[k]].type===k?e[k]:null;
   if(Array.isArray(o.pos))b.pos=[clamp(+o.pos[0]||0,-43,43),clamp(+o.pos[1]||43,ZN,64)];for(const z in WARPS)if(o.zones&&o.zones[z])b.zones[z]=1;for(const q of QUESTS){const A=(o.q||{}).a||{},E=(o.q||{}).d||{};if(A[q.id]!=null)b.q.a[q.id]=n(A[q.id],0,q.n);if(E[q.id])b.q.d[q.id]=n(E[q.id],1,1e6)}if(o.auto&&typeof o.auto==='object')b.auto={mon:o.auto.mon in MONS?o.auto.mon:'any',n:n(o.auto.n,0,9999),hp:n(o.auto.hp,10,90,40),heal:o.auto.heal==='sit'?'sit':'pot',skill:o.auto.skill?1:0,loot:o.auto.loot?1:0};b.t=Date.now();return b}
 const encode=s=>'SD1.'+btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 function decode(t){t=(t||'').replace(/\s+/g,'');const m=/SD1\.([A-Za-z0-9+/=]+)/.exec(t);if(!m)return null;try{return cleanSave(JSON.parse(decodeURIComponent(escape(atob(m[1])))))}catch(e){return null}}
@@ -841,7 +906,7 @@ function showTitle(){const L=store.all().filter(x=>x.s).sort((a,b)=>(+b.s.t||0)-
   const cb=$('contBtn');if(last){cb.hidden=false;cb.textContent=`繼續：${last.s.name}（${clsName(last.s.cls,last.s.job)} Lv${last.s.lv}）`;cb.onclick=()=>{slot=last.i;startGame(store.get(last.i))}}else cb.hidden=true;
   $('slotBtn').textContent=L.length?`存檔（${L.length}）`:'匯入存檔';
   const nb=$('newBtn');nb.textContent=L.length?'新角色':'開始冒險';nb.classList.toggle('primary',!L.length);cb.classList.toggle('primary',!!L.length);
-  nb.onclick=()=>{const e=store.all().find(x=>!x.s);if(!e){note('五個存檔都滿了，先刪一個才能開新角色');openSlots();return}slot=e.i;startGame(newSave(sel,($('pname').value||'').trim().slice(0,10)||'冒險者'))};
+  nb.onclick=()=>{if(!store.all().some(x=>!x.s)){note('五個存檔都滿了，先刪一個才能開新角色');openSlots();return}MK.open('new',sel)};
   $('loadTxt').textContent='點地面移動・點怪物自動攻擊・右下角放技能和喝藥水'}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(!b)return;sel=b.dataset.cls;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c===b));clsInfo();showHeroes()});
 
