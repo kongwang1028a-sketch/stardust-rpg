@@ -15,7 +15,8 @@
 - 自動打怪：可設定怪物、數量、血量低於多少喝藥水或坐下回血
 - 地圖：星屑鎮 → 星屑草原 → 碎石丘陵 → 灰狼森林 → 古樹祭壇 → 霜晶雪原 → 熔岩火山 → 巨龍巢穴
 - 首領：古樹巨人（打倒後開放雪原）、熔岩巨龍
-- 音樂和音效都是程式即時合成，沒有音檔
+- 音效由程式即時合成；城鎮曲用真實樂器取樣演奏（`sounds.js`），其他地圖的音樂也是即時合成
+- 樂器取樣來源：FluidR3 GM（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)），取自 [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts)，已剪短並壓縮
 - 五個存檔欄，存在瀏覽器裡；可以匯出代碼，到別台裝置匯入
 - 多人連線：一個房間最多 8 人
 
@@ -28,6 +29,7 @@
 | 路徑 | 說明 |
 | --- | --- |
 | `index.html`、`docs/index.html` | 組合好的遊戲（單一檔案）；`docs/` 是網站用的，推上 `main` 會自動更新 |
+| `sounds.js`、`docs/sounds.js` | 城鎮曲的樂器取樣，要和 `index.html` 放在一起 |
 | `docs/gallery.html` | 角色圖鑑 |
 | `src/` | 原始碼。在 `src/` 執行 `python3 build.py` 產生 `game.html`，再執行 `python3 build_gallery.py` 產生 `gallery_out.html` |
 | `server/` | 多人伺服器（Cloudflare 或 Node） |
