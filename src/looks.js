@@ -6,9 +6,9 @@ const ECOL=[['藍','#2a62b8'],['紫','#7440b8'],['綠','#3a8f52'],['紅','#b8323
 const shd=(h,k,s=0)=>{const c=C3(h),o={};if(k<1){c.multiplyScalar(k);c.getHSL(o);c.setHSL((o.h+s+1)%1,Math.min(1,o.s*1.18),o.l)}else{c.getHSL(o);c.setHSL((o.h+s+1)%1,o.s*.95,clamp(o.l*k,.03,.95))}return'#'+c.getHexString()};
 const hairK=h=>{const l={};C3(h).getHSL(l);const d=l.l<.3;return{hair:h,hairD:shd(h,d?.74:.80,-.015),hairK:shd(h,d?.5:.52,-.03),cap:shd(h,d?.62:.66,-.02)}};
 const irisK=h=>[shd(h,.62),h,shd(h,1.5),shd(h,2.1),shd(h,.5),shd(h,.36)];
-const LKD={sword:[0,0,0,0,0,0],mage:[6,0,0,0,1,0],archer:[1,0,0,0,0,0],thief:[1,0,0,0,1,0],priest:[6,0,0,0,1,0],monk:[1,0,0,0,0,0]};
-/* [髮型, 眼睛, 髮色+1, 瞳色+1, 長睫毛, 不戴帽子]；0 號顏色＝職業原本的顏色 */
-const lkS=a=>'c'+a.map(v=>v.toString(36)).join('');
-const lkP=(s,cls)=>{const m=typeof s==='string'&&/^c([0-9a-z]{6})$/.exec(s),a=m&&[...m[1]].map(c=>parseInt(c,36));return a&&a[0]<HAIRS.length&&a[1]<EYEL.length&&a[2]<=HCOL.length&&a[3]<=ECOL.length&&a[4]<2&&a[5]<2?a:(LKD[cls]||LKD.sword).slice()};
-const lkOk=s=>typeof s==='string'&&/^c[0-9a-z]{6}$/.test(s)&&lkS(lkP(s))===s;
-function lkOpt(cls,s){const a=lkP(s,cls),b=PEOPLE[cls],K=a[2]?hairK(HCOL[a[2]-1][1]):{},face={...(b.face||{}),eye:EYEL[a[1]][0],girl:a[4]};if(a[2])face.brow=K.hairK;if(a[3])face.iris=irisK(ECOL[a[3]-1][1]);return{K,face,nohat:a[5],hair:HAIRS[a[0]][0],hs:HAIRS[a[0]][0]==='archer'?1:0}}
+const LKD={sword:[0,0,0,0,0,0,5,5,5],mage:[6,0,0,0,1,0,5,5,5],archer:[1,0,0,0,0,0,5,5,5],thief:[1,0,0,0,1,0,5,5,5],priest:[6,0,0,0,1,0,5,5,5],monk:[1,0,0,0,0,0,5,5,5]};
+/* [髮型, 眼睛, 髮色+1, 瞳色+1, 長睫毛, 不戴帽子, 眼睛高度, 眼距, 眼睛大小]；後三個 0–10、5＝預設，都是預設就不寫；0 號顏色＝職業原本的顏色 */
+const lkS=a=>'c'+(a.slice(6).every(v=>v===5)?a.slice(0,6):a).map(v=>v.toString(36)).join(''),lkE=a=>a.slice(6).map(v=>v-5);
+const lkP=(s,cls)=>{const m=typeof s==='string'&&/^c([0-9a-z]{6}(?:[0-9a]{3})?)$/.exec(s),a=m&&[...(m[1]+'555').slice(0,9)].map(c=>parseInt(c,36));return a&&a[0]<HAIRS.length&&a[1]<EYEL.length&&a[2]<=HCOL.length&&a[3]<=ECOL.length&&a[4]<2&&a[5]<2?a:(LKD[cls]||LKD.sword).slice()};
+const lkOk=s=>typeof s==='string'&&lkS(lkP(s))===s;
+function lkOpt(cls,s){const a=lkP(s,cls),b=PEOPLE[cls],K=a[2]?hairK(HCOL[a[2]-1][1]):{},face={...(b.face||{}),eye:EYEL[a[1]][0],girl:a[4],ep:lkE(a)};if(a[2])face.brow=K.hairK;if(a[3])face.iris=irisK(ECOL[a[3]-1][1]);return{K,face,nohat:a[5],hair:HAIRS[a[0]][0],hs:HAIRS[a[0]][0]==='archer'?1:0}}
